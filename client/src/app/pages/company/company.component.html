@@ -1,0 +1,291 @@
+<div class="p-5 max-w-7xl mx-auto">
+  <h2 class="text-indigo-500 text-2xl font-medium mb-6">Company</h2>
+
+  <div *ngIf="loading" class="text-sm text-gray-500 py-4">Loading...</div>
+  <div *ngIf="!loading" class="max-w-5xl">
+    <form [formGroup]="companyForm" (ngSubmit)="onSubmit()">
+      <!-- Basic Details -->
+      <div class="mb-8 bg-white p-6 rounded-lg shadow-sm">
+        <h3 class="text-indigo-500 text-base font-medium mb-5 pb-2.5 border-b border-gray-200">Basic Details</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Name <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="name" placeholder="Enter Company Name"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+              [class.border-red-500]="companyForm.get('name')?.invalid && companyForm.get('name')?.touched">
+            <span *ngIf="companyForm.get('name')?.invalid && companyForm.get('name')?.touched"
+              class="text-red-500 text-xs mt-1">Company name is required.</span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Email Id <span class="text-red-500">*</span></label>
+            <input type="email" formControlName="emailId" placeholder="Enter Email Id"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+            <span *ngIf="companyForm.get('emailId')?.invalid && companyForm.get('emailId')?.touched"
+              class="text-red-500 text-xs mt-1">
+              <ng-container *ngIf="companyForm.get('emailId')?.errors?.['required']">Email is required.</ng-container>
+              <ng-container *ngIf="companyForm.get('emailId')?.errors?.['email']">Enter a valid email
+                address.</ng-container>
+            </span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Info Email(s) <span class="text-red-500">*</span></label>
+            <input type="email" formControlName="infoEmail" placeholder="Enter Info Email(s)"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+            <span *ngIf="companyForm.get('infoEmail')?.invalid && companyForm.get('infoEmail')?.touched"
+              class="text-red-500 text-xs mt-1">
+              <ng-container *ngIf="companyForm.get('infoEmail')?.errors?.['required']">Info email is
+                required.</ng-container>
+              <ng-container *ngIf="companyForm.get('infoEmail')?.errors?.['email']">Enter a valid email
+                address.</ng-container>
+            </span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Mobile No <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="mobileNo" placeholder="10–16 digits only" maxlength="16"
+              inputmode="numeric" (input)="digitsOnly($event, 'mobileNo', 16)"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+            <span *ngIf="companyForm.get('mobileNo')?.invalid && companyForm.get('mobileNo')?.touched"
+              class="text-red-500 text-xs mt-1">
+              <ng-container *ngIf="companyForm.get('mobileNo')?.errors?.['required']">Mobile No is
+                required.</ng-container>
+              <ng-container
+                *ngIf="companyForm.get('mobileNo')?.errors?.['pattern'] || companyForm.get('mobileNo')?.errors?.['minlength'] || companyForm.get('mobileNo')?.errors?.['maxlength']">Enter
+                10–16 digits only (no letters).</ng-container>
+            </span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Alt. Mobile No</label>
+            <input type="text" formControlName="altMobileNo" placeholder="10–16 digits or leave blank" maxlength="16"
+              inputmode="numeric" (input)="digitsOnly($event, 'altMobileNo', 16)"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+            <span *ngIf="companyForm.get('altMobileNo')?.invalid && companyForm.get('altMobileNo')?.touched"
+              class="text-red-500 text-xs mt-1">Enter 10–16 digits only or leave blank.</span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Sales Mobile No <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="salesMobileNo" placeholder="10–16 digits only" maxlength="16"
+              inputmode="numeric" (input)="digitsOnly($event, 'salesMobileNo', 16)"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+            <span *ngIf="companyForm.get('salesMobileNo')?.invalid && companyForm.get('salesMobileNo')?.touched"
+              class="text-red-500 text-xs mt-1">
+              <ng-container *ngIf="companyForm.get('salesMobileNo')?.errors?.['required']">Sales Mobile No is
+                required.</ng-container>
+              <ng-container
+                *ngIf="companyForm.get('salesMobileNo')?.errors?.['pattern'] || companyForm.get('salesMobileNo')?.errors?.['minlength'] || companyForm.get('salesMobileNo')?.errors?.['maxlength']">Enter
+                10–16 digits only (no letters).</ng-container>
+            </span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Sales Email Id <span class="text-red-500">*</span></label>
+            <input type="email" formControlName="salesEmailId" placeholder="Enter Sales Email Id"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+            <span *ngIf="companyForm.get('salesEmailId')?.invalid && companyForm.get('salesEmailId')?.touched"
+              class="text-red-500 text-xs mt-1">
+              <ng-container *ngIf="companyForm.get('salesEmailId')?.errors?.['required']">Sales email is
+                required.</ng-container>
+              <ng-container *ngIf="companyForm.get('salesEmailId')?.errors?.['email']">Enter a valid email
+                address.</ng-container>
+            </span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Support Mobile No <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="supportMobileNo" placeholder="10–16 digits only" maxlength="16"
+              inputmode="numeric" (input)="digitsOnly($event, 'supportMobileNo', 16)"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+            <span *ngIf="companyForm.get('supportMobileNo')?.invalid && companyForm.get('supportMobileNo')?.touched"
+              class="text-red-500 text-xs mt-1">
+              <ng-container *ngIf="companyForm.get('supportMobileNo')?.errors?.['required']">Support Mobile No is
+                required.</ng-container>
+              <ng-container
+                *ngIf="companyForm.get('supportMobileNo')?.errors?.['pattern'] || companyForm.get('supportMobileNo')?.errors?.['minlength'] || companyForm.get('supportMobileNo')?.errors?.['maxlength']">Enter
+                10–16 digits only (no letters).</ng-container>
+            </span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Support Email Id <span class="text-red-500">*</span></label>
+            <input type="email" formControlName="supportEmailId" placeholder="Enter Support Email Id"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+            <span *ngIf="companyForm.get('supportEmailId')?.invalid && companyForm.get('supportEmailId')?.touched"
+              class="text-red-500 text-xs mt-1">
+              <ng-container *ngIf="companyForm.get('supportEmailId')?.errors?.['required']">Support email is
+                required.</ng-container>
+              <ng-container *ngIf="companyForm.get('supportEmailId')?.errors?.['email']">Enter a valid email
+                address.</ng-container>
+            </span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Accounts Email Id <span class="text-red-500">*</span></label>
+            <input type="email" formControlName="accountsEmailId" placeholder="Enter Accounts Email Id"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+            <span *ngIf="companyForm.get('accountsEmailId')?.invalid && companyForm.get('accountsEmailId')?.touched"
+              class="text-red-500 text-xs mt-1">
+              <ng-container *ngIf="companyForm.get('accountsEmailId')?.errors?.['required']">Accounts email is
+                required.</ng-container>
+              <ng-container *ngIf="companyForm.get('accountsEmailId')?.errors?.['email']">Enter a valid email
+                address.</ng-container>
+            </span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">PAN <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="pan" placeholder="Enter PAN"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+              [class.border-red-500]="companyForm.get('pan')?.invalid && companyForm.get('pan')?.touched">
+            <span *ngIf="companyForm.get('pan')?.invalid && companyForm.get('pan')?.touched"
+              class="text-red-500 text-xs mt-1">PAN is required.</span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">GSTIN <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="gstin" placeholder="Enter GSTIN"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+              [class.border-red-500]="companyForm.get('gstin')?.invalid && companyForm.get('gstin')?.touched">
+            <span *ngIf="companyForm.get('gstin')?.invalid && companyForm.get('gstin')?.touched"
+              class="text-red-500 text-xs mt-1">GSTIN is required.</span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Website <span class="text-red-500">*</span></label>
+            <input type="url" formControlName="website" placeholder="Enter Website"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+              [class.border-red-500]="companyForm.get('website')?.invalid && companyForm.get('website')?.touched">
+            <span *ngIf="companyForm.get('website')?.invalid && companyForm.get('website')?.touched"
+              class="text-red-500 text-xs mt-1">Website is required.</span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Address Line 1 <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="addressLine1" placeholder="Enter Address Line 1"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+              [class.border-red-500]="companyForm.get('addressLine1')?.invalid && companyForm.get('addressLine1')?.touched">
+            <span *ngIf="companyForm.get('addressLine1')?.invalid && companyForm.get('addressLine1')?.touched"
+              class="text-red-500 text-xs mt-1">Address line 1 is required.</span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Address Line 2 <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="addressLine2" placeholder="Enter Address Line 2"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">City <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="city" placeholder="Enter City"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+              [class.border-red-500]="companyForm.get('city')?.invalid && companyForm.get('city')?.touched">
+            <span *ngIf="companyForm.get('city')?.invalid && companyForm.get('city')?.touched"
+              class="text-red-500 text-xs mt-1">City is required.</span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">State <span class="text-red-500">*</span></label>
+            <ng-select [items]="states" bindLabel="label" bindValue="value" formControlName="state"
+              placeholder="Select State" class="custom-select2"
+              [class.border-red-500]="companyForm.get('state')?.invalid && companyForm.get('state')?.touched"></ng-select>
+            <span *ngIf="companyForm.get('state')?.invalid && companyForm.get('state')?.touched"
+              class="text-red-500 text-xs mt-1">State is required.</span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Pincode</label>
+            <input type="text" formControlName="pincode" placeholder="6 digits only" maxlength="6" inputmode="numeric"
+              (input)="digitsOnly($event, 'pincode', 6)"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+            <span *ngIf="companyForm.get('pincode')?.invalid && companyForm.get('pincode')?.touched"
+              class="text-red-500 text-xs mt-1">Enter exactly 6 digits (no letters).</span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Country</label>
+            <input type="text" formControlName="country" placeholder="Enter Country"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+          </div>
+        </div>
+      </div>
+
+      <!-- SMTP Setup -->
+      <div class="mb-8 bg-white p-6 rounded-lg shadow-sm">
+        <h3 class="text-indigo-500 text-base font-medium mb-5 pb-2.5 border-b border-gray-200">SMTP Setup</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Email Id</label>
+            <input type="email" formControlName="smtpEmailId" placeholder="SMTP login / From address"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+            <span *ngIf="companyForm.get('smtpEmailId')?.invalid && companyForm.get('smtpEmailId')?.touched"
+              class="text-red-500 text-xs mt-1">Enter a valid email address.</span>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Password</label>
+            <input type="password" formControlName="smtpPassword" placeholder="Leave blank to keep existing"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Email Server (Host)</label>
+            <input type="text" formControlName="smtpEmailServer" placeholder="e.g. smtp.gmail.com"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">SMTP Port</label>
+            <input type="text" formControlName="smtpPort" placeholder="e.g. 587 or 465"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-between items-center mt-4 gap-4">
+          <div class="flex gap-6">
+            <label class="flex items-center text-sm text-gray-700 cursor-pointer">
+              <input type="checkbox" formControlName="enableSSL" class="mr-2"> Enable SSL
+            </label>
+            <label class="flex items-center text-sm text-gray-700 cursor-pointer">
+              <input type="checkbox" formControlName="verifySSL" class="mr-2"> Verify SSL
+            </label>
+          </div>
+          <button type="button" (click)="checkSMTP()" [disabled]="smtpTesting || !editingId"
+            class="bg-gray-800 text-white px-5 py-2 rounded text-sm font-medium hover:bg-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+            <span class="font-bold">✓</span> {{ smtpTesting ? 'Testing...' : 'Test SMTP' }}
+          </button>
+        </div>
+        <div *ngIf="smtpCheckStatus" [class.bg-green-50]="smtpCheckSuccess" [class.bg-red-50]="!smtpCheckSuccess"
+          class="mt-4 p-3 rounded flex items-center gap-2 text-sm border-l-4"
+          [class.border-green-500]="smtpCheckSuccess" [class.border-red-500]="!smtpCheckSuccess">
+          <span [class.bg-green-500]="smtpCheckSuccess" [class.bg-red-500]="!smtpCheckSuccess"
+            class="w-5 h-5 text-white rounded-full flex items-center justify-center text-xs font-bold">✓</span>
+          <span [class.text-green-800]="smtpCheckSuccess" [class.text-red-800]="!smtpCheckSuccess" class="flex-1">{{
+            smtpCheckStatus }}</span>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button type="submit" [disabled]="saving"
+          class="bg-indigo-600 text-white px-5 py-2 rounded text-sm font-medium hover:bg-indigo-700 disabled:opacity-50">
+          {{ saving ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- SMTP Test Logs (when company exists) -->
+    <div *ngIf="editingId" class="mt-8 bg-white p-6 rounded-lg shadow-sm">
+      <h3 class="text-indigo-500 text-base font-medium mb-4 pb-2 border-b border-gray-200">SMTP Test Logs</h3>
+      <div *ngIf="smtpLogsLoading" class="text-sm text-gray-500 py-4">Loading logs...</div>
+      <div *ngIf="!smtpLogsLoading && smtpLogs.length === 0" class="text-sm text-gray-500 py-4">No test logs yet. Use
+        "Test SMTP" to run a check.</div>
+      <div *ngIf="!smtpLogsLoading && smtpLogs.length" class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead>
+            <tr class="border-b border-gray-200 text-left text-gray-600">
+              <th class="py-2 pr-4">Date</th>
+              <th class="py-2 pr-4">Result</th>
+              <th class="py-2 pr-4">Message</th>
+              <th class="py-2 pr-4">Recipient</th>
+              <th class="py-2 pr-4">Tested by</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let log of smtpLogs" class="border-b border-gray-100">
+              <td class="py-2 pr-4 text-gray-700">{{ formatLogDate(log.testedAt) }}</td>
+              <td class="py-2 pr-4">
+                <span [class.text-green-600]="log.success" [class.text-red-600]="!log.success" class="font-medium">
+                  {{ log.success ? 'Success' : 'Failed' }}
+                </span>
+              </td>
+              <td class="py-2 pr-4 text-gray-700 max-w-xs truncate" [title]="log.message || ''">{{ log.message || '—' }}
+              </td>
+              <td class="py-2 pr-4 text-gray-600">{{ log.recipient || '—' }}</td>
+              <td class="py-2 pr-4 text-gray-600">{{ log.testedBy?.email || log.testedBy?.name || '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

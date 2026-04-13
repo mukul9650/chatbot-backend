@@ -1,0 +1,1194 @@
+<div class="p-5 max-w-7xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-indigo-500 text-2xl font-medium">
+            {{ viewMode === 'list' ? 'Tenants' : (viewMode === 'details' ? 'Tenant Details' : (editMode ? 'Edit Tenant'
+            : 'Add Tenant')) }}
+        </h2>
+        <button *ngIf="viewMode === 'list' && authService.hasPermission('tenant', 'create')" (click)="addTenant()"
+            class="bg-indigo-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-indigo-600 transition-colors shadow-sm flex items-center gap-2">
+            <span class="text-lg">+</span> Add Tenant
+        </button>
+        <button *ngIf="viewMode === 'form' || viewMode === 'details'" (click)="cancel()"
+            class="bg-white text-gray-700 px-4 py-2 rounded text-sm font-medium border border-gray-300 hover:bg-gray-50 transition-colors shadow-sm flex items-center gap-2">
+            <span>←</span> Back to List
+        </button>
+    </div>
+
+    <div *ngIf="viewMode === 'list' && tenantStatusFilter !== 'all'"
+        class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-indigo-100 bg-indigo-50/60 px-4 py-3 text-sm text-indigo-900">
+        <span class="font-medium">{{ tenantFilterBannerText() }}</span>
+        <button type="button" (click)="clearTenantStatusFilter()"
+            class="rounded-md border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">
+            Show all tenants
+        </button>
+    </div>
+
+    <!-- List View -->
+    <div *ngIf="viewMode === 'list'" class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
+        <!-- Pagination Above Table -->
+        <div class="px-6 py-4 bg-gray-50 border-b border-gray-100">
+            <app-pagination [currentPage]="tenantsPagination.page" [pageSize]="tenantsPagination.limit"
+                [totalItems]="tenantsPagination.total" [totalPages]="tenantsPagination.totalPages" itemName="tenants"
+                (pageChange)="loadTenants($event)" (limitChange)="tenantsPagination.limit = $event; loadTenants(1)">
+            </app-pagination>
+        </div>
+
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-gray-50 border-b border-gray-100">
+                    <th class="px-6 py-4 text-sm font-medium text-gray-600">Name</th>
+                    <th class="px-6 py-4 text-sm font-medium text-gray-600">Email</th>
+                    <th class="px-6 py-4 text-sm font-medium text-gray-600">Tenant Name</th>
+                    <th class="px-6 py-4 text-sm font-medium text-gray-600">Tenant Slug</th>
+                    <th class="px-6 py-4 text-sm font-medium text-gray-600">Status</th>
+                    <th class="px-6 py-4 text-sm font-medium text-gray-600 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let tenant of tenants" class="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 text-sm text-gray-800">{{ tenant.name }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">{{ tenant.email }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">{{ tenant.tenantName }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">{{ tenant.tenantSlug }}</td>
+                    <td class="px-6 py-4 text-sm">
+                        <span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium"
+                            [class.bg-green-100]="tenant.status === 'Active'"
+                            [class.text-green-800]="tenant.status === 'Active'"
+                            [class.bg-gray-100]="tenant.status !== 'Active'"
+                            [class.text-gray-700]="tenant.status !== 'Active'">
+                            {{ tenant.status }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-right">
+                        <div class="flex justify-end gap-2">
+                            <button (click)="viewDetails(tenant)" title="View Details"
+                                class="p-2 text-indigo-500 hover:bg-indigo-50 rounded-full transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                </svg>
+                            </button>
+                            <button *ngIf="authService.hasPermission('tenant', 'edit')" (click)="editTenant(tenant)"
+                                title="Edit Tenant"
+                                class="p-2 text-indigo-500 hover:bg-indigo-50 rounded-full transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+                                </svg>
+                            </button>
+                            <button *ngIf="authService.hasPermission('tenant', 'delete')" (click)="deleteTenant(tenant)"
+                                title="Delete Tenant"
+                                class="p-2 text-red-500 hover:bg-red-50 rounded-full transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Details View -->
+    <div *ngIf="viewMode === 'details' && selectedTenant" class="space-y-6">
+        <!-- Tenant Info Header -->
+        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+            <div class="flex justify-between items-start mb-6">
+                <div class="flex items-center gap-4">
+                    <div
+                        class="w-16 h-16 bg-indigo-100 rounded-lg flex items-center justify-center text-indigo-500 text-2xl font-bold">
+                        {{ selectedTenant.tenantName.charAt(0) }}
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">{{ selectedTenant.tenantName }}</h3>
+                        <p class="text-sm text-gray-500">{{ selectedTenant.tenantSlug }} • {{ selectedTenant.plan }}
+                            Plan</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button *ngIf="authService.hasPermission('tenant', 'edit')" (click)="editTenant(selectedTenant)"
+                        class="px-4 py-2 text-sm font-medium text-indigo-500 border border-indigo-500 rounded hover:bg-indigo-50 transition-colors">Edit
+                        Tenant</button>
+                    <button *ngIf="authService.hasPermission('tenant', 'delete')"
+                        class="px-4 py-2 text-sm font-medium text-red-500 border border-red-500 rounded hover:bg-red-50 transition-colors">Suspend</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6 pt-6 border-t border-gray-50">
+                <div>
+                    <p class="text-xs text-gray-400 uppercase font-semibold mb-1">Owner</p>
+                    <p class="text-sm text-gray-700 font-medium">{{ selectedTenant.name }}</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-400 uppercase font-semibold mb-1">Email</p>
+                    <p class="text-sm text-gray-700 font-medium">{{ selectedTenant.email }}</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-400 uppercase font-semibold mb-1">Status</p>
+                    <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">Active</span>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-400 uppercase font-semibold mb-1">Created Date</p>
+                    <p class="text-sm text-gray-700 font-medium">{{ selectedTenant.createdDate }}</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-400 uppercase font-semibold mb-1">Subdomain</p>
+                    <p class="text-sm text-gray-700 font-medium">{{ selectedTenant.tenantSlug }}.example.com</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
+            <div class="flex border-b border-gray-100">
+                <ng-container
+                    *ngFor="let tab of ['users', 'subscription', 'plans', 'roles', 'invitations', 'audit logs']">
+                    <button
+                        *ngIf="(tab === 'users' && authService.hasAnyPermission('user')) || 
+                               (tab === 'subscription' && authService.hasAnyPermission('plan')) || 
+                               (tab === 'plans' && authService.hasAnyPermission('plan')) || 
+                               (tab === 'roles' && authService.hasAnyPermission('role')) || 
+                               (tab === 'invitations' && authService.hasAnyPermission('user')) || 
+                               (tab === 'audit logs' && (authService.hasPermission('tenant', 'view') || authService.hasPermission('dashboard', 'view')))"
+                        (click)="setActiveTab(tab)" [class.text-indigo-500]="activeTab === tab"
+                        [class.border-b-2]="activeTab === tab" [class.border-indigo-500]="activeTab === tab"
+                        class="px-6 py-4 text-sm font-medium text-gray-500 hover:text-indigo-500 transition-colors capitalize">
+                        {{ tab }}
+                    </button>
+                </ng-container>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-6">
+                <!-- Users Tab -->
+                <div *ngIf="activeTab === 'users'">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="text-lg font-semibold text-gray-800">Tenant Users</h4>
+                        <button *ngIf="authService.hasPermission('user', 'create')" (click)="openUserModal()"
+                            class="bg-indigo-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-indigo-600 transition-colors shadow-sm">+
+                            Add User</button>
+                    </div>
+
+                    <!-- Pagination Above Table -->
+                    <div class="mb-4">
+                        <app-pagination [currentPage]="usersPagination.page" [pageSize]="usersPagination.limit"
+                            [totalItems]="usersPagination.total" [totalPages]="usersPagination.totalPages"
+                            itemName="users" (pageChange)="loadUsers($event)"
+                            (limitChange)="usersPagination.limit = $event; loadUsers(1)">
+                        </app-pagination>
+                    </div>
+
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 border-b border-gray-100">
+                                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase">User Name</th>
+                                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Email</th>
+                                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Roles</th>
+                                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Joined Date</th>
+                                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Status</th>
+                                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase text-right">Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let user of tenantUsers"
+                                class="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                                <td class="px-4 py-3 text-sm text-gray-800">{{ user.name }}</td>
+                                <td class="px-4 py-3 text-sm text-gray-600">{{ user.email }}</td>
+                                <td class="px-4 py-3 text-sm text-gray-600">
+                                    <span *ngFor="let role of user.roles"
+                                        class="mr-1 px-2 py-0.5 bg-gray-100 rounded text-xs">{{ role }}</span>
+                                </td>
+                                <td class="px-4 py-3 text-sm text-gray-600">{{ user.joinedDate }}</td>
+                                <td class="px-4 py-3 text-sm">
+                                    <span [class]="user.status === 'Active' ? 'text-green-600' : 'text-red-600'"
+                                        class="font-medium">{{ user.status }}</span>
+                                </td>
+                                <td class="px-4 py-3 text-sm text-right">
+                                    <div class="flex justify-end gap-2">
+                                        <button *ngIf="authService.hasPermission('user', 'edit')"
+                                            (click)="openUserModal(user)" title="Edit User"
+                                            class="p-1.5 text-indigo-500 hover:bg-indigo-50 rounded-full transition-colors">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+                                            </svg>
+                                        </button>
+                                        <button *ngIf="authService.hasPermission('user', 'delete')"
+                                            (click)="removeUser(user)" title="Remove User"
+                                            class="p-1.5 text-red-500 hover:bg-red-50 rounded-full transition-colors">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Subscription Tab -->
+                <div *ngIf="activeTab === 'subscription'" class="space-y-6">
+                    <!-- Subscription Overview -->
+                    <div class="bg-white border border-gray-100 rounded-lg p-6">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4">Subscription Overview</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="space-y-6">
+                                <div>
+                                    <p class="text-xs text-gray-400 uppercase font-semibold mb-1">Current Plan</p>
+                                    <p class="text-xl font-bold text-gray-800">{{ subscription?.displayName }}</p>
+                                    <p class="text-sm text-gray-500 italic">{{ subscription?.description }}</p>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <p class="text-xs text-gray-400 uppercase font-semibold mb-1">Price</p>
+                                        <p class="text-sm font-medium text-gray-800">{{ subscription?.price }}</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs text-gray-400 uppercase font-semibold mb-1">Interval</p>
+                                        <p class="text-sm font-medium text-gray-800 capitalize">{{
+                                            subscription?.interval }}</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-400 uppercase font-semibold mb-1">Status</p>
+                                    <span
+                                        [class]="'px-3 py-1 rounded-full text-xs font-bold ' + getStatusBadgeClass(subscription?.status)">
+                                        {{ subscription?.status }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="space-y-6">
+                                <div>
+                                    <p class="text-xs text-gray-400 uppercase font-semibold mb-1">Billing Period</p>
+                                    <p class="text-sm text-gray-700">{{ subscription?.billingStart }} to {{
+                                        subscription?.billingEnd }}</p>
+                                </div>
+                                <div *ngIf="subscription?.trialEnd">
+                                    <p class="text-xs text-gray-400 uppercase font-semibold mb-1">Trial Ends</p>
+                                    <p class="text-sm text-gray-700">{{ subscription?.trialEnd }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-400 uppercase font-semibold mb-1">Stripe Customer ID</p>
+                                    <code
+                                        class="text-xs bg-gray-100 p-1 rounded">{{ subscription?.stripeCustomerId || 'N/A' }}</code>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-400 uppercase font-semibold mb-1">Stripe Subscription ID
+                                    </p>
+                                    <code
+                                        class="text-xs bg-gray-100 p-1 rounded">{{ subscription?.stripeSubscriptionId || 'N/A' }}</code>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-400 uppercase font-semibold mb-1">Razorpay Customer ID
+                                    </p>
+                                    <code
+                                        class="text-xs bg-gray-100 p-1 rounded">{{ subscription?.razorpayCustomerId || 'N/A' }}</code>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-400 uppercase font-semibold mb-1">Razorpay Subscription
+                                        ID</p>
+                                    <code
+                                        class="text-xs bg-gray-100 p-1 rounded">{{ subscription?.razorpaySubscriptionId || 'N/A' }}</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Usage Statistics -->
+                    <div *ngIf="usageStats" class="bg-white border border-gray-100 rounded-lg p-6">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4">Usage Statistics</h4>
+                        <div class="space-y-4">
+                            <!-- Users Usage -->
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-600">Users</span>
+                                    <span class="font-medium text-gray-800">
+                                        {{ usageStats.usage?.users }} / {{ usageStats.plan?.maxUsers === -1 ? '∞' :
+                                        usageStats.plan?.maxUsers }}
+                                    </span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2"
+                                    *ngIf="usageStats.plan?.maxUsers !== -1">
+                                    <div [class]="'h-2 rounded-full ' + getUsageBarClass(getUsagePercentage(usageStats.usage?.users, usageStats.plan?.maxUsers))"
+                                        [style.width.%]="getUsagePercentage(usageStats.usage?.users, usageStats.plan?.maxUsers)">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- API Calls Usage -->
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-600">API Calls (This Month)</span>
+                                    <span class="font-medium text-gray-800">
+                                        {{ usageStats.usage?.apiCalls }} / {{ usageStats.plan?.maxApiCallsPerMonth ===
+                                        -1 ? '∞' : usageStats.plan?.maxApiCallsPerMonth }}
+                                    </span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2"
+                                    *ngIf="usageStats.plan?.maxApiCallsPerMonth !== -1">
+                                    <div [class]="'h-2 rounded-full ' + getUsageBarClass(getUsagePercentage(usageStats.usage?.apiCalls, usageStats.plan?.maxApiCallsPerMonth))"
+                                        [style.width.%]="getUsagePercentage(usageStats.usage?.apiCalls, usageStats.plan?.maxApiCallsPerMonth)">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Roles Usage -->
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-600">Roles</span>
+                                    <span class="font-medium text-gray-800">{{ usageStats.usage?.roles }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subscription Actions -->
+                    <div class="bg-white border border-gray-100 rounded-lg p-6">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4">Subscription Actions</h4>
+
+                        <!-- No Subscription Warning -->
+                        <div *ngIf="subscription?.status === 'EXPIRED' && subscription?.displayName === 'No Active Subscription'"
+                            class="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+                            <div class="flex items-start gap-3">
+                                <svg class="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                                <div class="flex-1">
+                                    <h5 class="font-medium text-red-800 mb-1">No Subscription Found</h5>
+                                    <p class="text-sm text-red-600 mb-3">This tenant doesn't have a subscription. They
+                                        won't be able to access the platform until you assign a plan.</p>
+                                    <button *ngIf="authService.hasPermission('subscription', 'create')"
+                                        (click)="setActiveTab('plans')"
+                                        class="bg-red-600 text-white px-4 py-2 rounded text-sm font-medium hover:bg-red-700 transition-colors">
+                                        Create Subscription
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-wrap gap-3">
+                            <button
+                                *ngIf="authService.hasPermission('subscription', 'edit') && subscription?.status === 'ACTIVE'"
+                                (click)="setActiveTab('plans')"
+                                class="bg-indigo-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-indigo-600 transition-colors">
+                                Change Plan
+                            </button>
+
+                            <button
+                                *ngIf="authService.hasPermission('subscription', 'edit') && subscription?.status === 'ACTIVE'"
+                                (click)="suspendSubscription()"
+                                class="bg-yellow-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-yellow-600 transition-colors">
+                                Suspend Subscription
+                            </button>
+
+                            <button
+                                *ngIf="authService.hasPermission('subscription', 'edit') && subscription?.status === 'SUSPENDED'"
+                                (click)="reactivateSubscription()"
+                                class="bg-green-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-green-600 transition-colors">
+                                Reactivate Subscription
+                            </button>
+
+                            <button
+                                *ngIf="authService.hasPermission('subscription', 'delete') && subscription?.status === 'ACTIVE'"
+                                (click)="scheduleCancelSubscription()"
+                                class="bg-orange-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-orange-600 transition-colors">
+                                Schedule Cancellation
+                            </button>
+
+                            <button
+                                *ngIf="authService.hasPermission('subscription', 'edit') && subscription?.status === 'CANCELLED'"
+                                (click)="resumeSubscription()"
+                                class="bg-blue-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-blue-600 transition-colors">
+                                Resume Subscription
+                            </button>
+
+                            <!-- Only show "Activate Subscription" for non-free TRIAL plans -->
+                            <button
+                                *ngIf="authService.hasPermission('subscription', 'edit') && subscription?.status === 'TRIAL' && subscription?.plan?.price > 0"
+                                (click)="setActiveTab('plans')"
+                                class="bg-indigo-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-indigo-600 transition-colors">
+                                Activate Subscription
+                            </button>
+
+                            <!-- Show "Upgrade Plan" button for Free Plan users -->
+                            <button
+                                *ngIf="authService.hasPermission('subscription', 'edit') && subscription?.plan?.price === 0 && (subscription?.status === 'TRIAL' || subscription?.status === 'ACTIVE')"
+                                (click)="setActiveTab('plans')"
+                                class="bg-green-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-green-600 transition-colors">
+                                <i class="fas fa-arrow-up mr-1"></i> Upgrade Plan
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Subscription History -->
+                    <div *ngIf="subscriptionHistory && subscriptionHistory.length > 0"
+                        class="bg-white border border-gray-100 rounded-lg p-6">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4">Subscription History</h4>
+                        <div class="space-y-3">
+                            <div *ngFor="let item of subscriptionHistory"
+                                class="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-800">{{ item.action }}</p>
+                                    <p class="text-xs text-gray-500">{{ item.details }}</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-gray-500">{{ item.date }}</p>
+                                    <p class="text-xs text-gray-400">{{ item.user }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plans Tab -->
+                <div *ngIf="activeTab === 'plans'">
+                    <div class="flex justify-between items-center mb-6">
+                        <h4 class="text-lg font-semibold text-gray-800">Available Plans</h4>
+                        <button *ngIf="authService.hasPermission('plan', 'create')" (click)="openCustomPlanModal()"
+                            class="bg-indigo-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-indigo-600 transition-colors shadow-sm">+
+                            Create Custom Plan</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div *ngFor="let plan of plans" [class.border-indigo-500]="plan.current"
+                            [class.ring-2]="plan.current" [class.ring-indigo-200]="plan.current"
+                            class="border border-gray-200 rounded-xl p-6 flex flex-col">
+                            <div class="flex justify-between items-start mb-4">
+                                <h5 class="text-lg font-bold text-gray-800">{{ plan.displayName }}</h5>
+                                <span *ngIf="plan.current"
+                                    class="bg-indigo-500 text-white text-[10px] px-2 py-0.5 rounded-full uppercase font-bold">Current</span>
+                            </div>
+                            <p class="text-2xl font-bold text-gray-900 mb-6">${{ plan.price }}<span
+                                    class="text-sm text-gray-400 font-normal">/{{ plan.interval }}</span></p>
+                            <ul class="space-y-3 mb-8 flex-grow">
+                                <li *ngFor="let feature of getPlanFeatures(plan)"
+                                    class="text-sm text-gray-600 flex items-center gap-2">
+                                    <span class="text-green-500 text-lg">✓</span> {{ feature }}
+                                </li>
+                            </ul>
+                            <button *ngIf="authService.hasPermission('plan', 'edit')" [disabled]="plan.current"
+                                [class.bg-gray-100]="plan.current" [class.text-gray-400]="plan.current"
+                                [class.bg-indigo-500]="!plan.current" [class.text-white]="!plan.current"
+                                (click)="changePlan(plan)"
+                                class="w-full py-2 rounded-lg text-sm font-bold transition-colors">
+                                {{ plan.current ? 'Current Plan' : 'Upgrade' }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Roles Tab -->
+                <div *ngIf="activeTab === 'roles'">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="text-lg font-semibold text-gray-800">Tenant Roles</h4>
+                        <button *ngIf="authService.hasPermission('role', 'create')" (click)="openRoleModal()"
+                            class="bg-indigo-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-indigo-600 transition-colors shadow-sm">+
+                            Create Role</button>
+                    </div>
+
+                    <!-- Pagination Above Table -->
+                    <div class="mb-4">
+                        <app-pagination [currentPage]="rolesPagination.page" [pageSize]="rolesPagination.limit"
+                            [totalItems]="rolesPagination.total" [totalPages]="rolesPagination.totalPages"
+                            itemName="roles" (pageChange)="loadRoles($event)"
+                            (limitChange)="rolesPagination.limit = $event; loadRoles(1)">
+                        </app-pagination>
+                    </div>
+
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 border-b border-gray-100">
+                                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Role Name</th>
+                                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Permissions</th>
+                                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Users</th>
+                                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase text-right">Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let role of roles"
+                                class="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                                <td class="px-4 py-3 text-sm font-bold text-gray-800">{{ role.name }}</td>
+                                <td class="px-4 py-3 text-sm text-gray-600">{{ role.permissions }}</td>
+                                <td class="px-4 py-3 text-sm text-gray-600">{{ role.usersCount }} users</td>
+                                <td class="px-4 py-3 text-sm text-right">
+                                    <div class="flex justify-end gap-2">
+                                        <button *ngIf="authService.hasPermission('role', 'edit')"
+                                            (click)="openRoleModal(role)" title="Edit Role"
+                                            class="p-1.5 text-indigo-500 hover:bg-indigo-50 rounded-full transition-colors">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+                                            </svg>
+                                        </button>
+                                        <button *ngIf="authService.hasPermission('role', 'delete')"
+                                            (click)="deleteRole(role)" title="Delete Role"
+                                            class="p-1.5 text-red-500 hover:bg-red-50 rounded-full transition-colors">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Invitations Tab -->
+                <div *ngIf="activeTab === 'invitations'">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="text-lg font-semibold text-gray-800">Pending Invitations</h4>
+                        <button *ngIf="authService.hasPermission('user', 'create')" (click)="openInviteUserModal()"
+                            class="bg-indigo-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-indigo-600 transition-colors shadow-sm">Invite
+                            User</button>
+                    </div>
+
+                    <!-- Pagination Above Table -->
+                    <div class="mb-4">
+                        <app-pagination [currentPage]="invitationsPagination.page"
+                            [pageSize]="invitationsPagination.limit" [totalItems]="invitationsPagination.total"
+                            [totalPages]="invitationsPagination.totalPages" itemName="invitations"
+                            (pageChange)="loadInvitations($event)"
+                            (limitChange)="invitationsPagination.limit = $event; loadInvitations(1)">
+                        </app-pagination>
+                    </div>
+
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 border-b border-gray-100">
+                                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Email</th>
+                                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Role</th>
+                                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Status</th>
+                                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Sent Date</th>
+                                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase text-right">Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let invite of invitations"
+                                class="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                                <td class="px-4 py-3 text-sm text-gray-800">{{ invite.email }}</td>
+                                <td class="px-4 py-3 text-sm text-gray-600">{{ invite.role }}</td>
+                                <td class="px-4 py-3 text-sm">
+                                    <span
+                                        [class]="invite.status === 'PENDING' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'"
+                                        class="px-2 py-0.5 rounded text-[10px] font-bold">{{ invite.status }}</span>
+                                </td>
+                                <td class="px-4 py-3 text-sm text-gray-600">{{ invite.sentDate }}</td>
+                                <td class="px-4 py-3 text-sm text-right">
+                                    <div class="flex justify-end gap-2">
+                                        <button
+                                            *ngIf="invite.status === 'PENDING' && authService.hasPermission('user', 'create')"
+                                            (click)="resendInvitation(invite)" title="Resend Invitation"
+                                            class="p-1.5 text-indigo-500 hover:bg-indigo-50 rounded-full transition-colors">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+                                            </svg>
+                                        </button>
+                                        <button *ngIf="authService.hasPermission('user', 'delete')"
+                                            (click)="cancelInvitation(invite)" title="Cancel Invitation"
+                                            class="p-1.5 text-red-500 hover:bg-red-50 rounded-full transition-colors">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Audit Logs Tab -->
+                <div *ngIf="activeTab === 'audit logs'">
+                    <!-- Pagination Above Logs -->
+                    <div class="mb-4">
+                        <app-pagination [currentPage]="auditLogsPagination.page" [pageSize]="auditLogsPagination.limit"
+                            [totalItems]="auditLogsPagination.total" [totalPages]="auditLogsPagination.totalPages"
+                            itemName="logs" (pageChange)="loadAuditLogs($event)"
+                            (limitChange)="auditLogsPagination.limit = $event; loadAuditLogs(1)">
+                        </app-pagination>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div *ngFor="let log of auditLogs"
+                            class="flex gap-4 p-4 border border-gray-100 rounded-lg hover:bg-gray-50 transition-colors">
+                            <div
+                                class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-500">
+                                📋
+                            </div>
+                            <div class="flex-grow">
+                                <div class="flex justify-between items-start">
+                                    <h6 class="text-sm font-bold text-gray-800">{{ log.action }}</h6>
+                                    <span class="text-xs text-gray-400">{{ log.date }}</span>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-1">Performed by <span
+                                        class="text-indigo-500 font-medium">{{ log.user }}</span></p>
+                                <p class="text-sm text-gray-600 mt-2">{{ log.details }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form View -->
+    <form *ngIf="viewMode === 'form'" [formGroup]="tenantForm" (ngSubmit)="onSubmit()">
+        <div class="mb-8 bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+            <h3 class="text-indigo-500 text-sm font-medium mb-5 pb-2 border-b border-gray-100">Tenant Details</h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Email (Owner - Used for Login) -->
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Owner Email (Login) <span
+                            class="text-red-500">*</span></label>
+                    <input type="email" formControlName="email" placeholder="owner@example.com"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+                        [class.border-red-500]="tenantForm.get('email')?.invalid && tenantForm.get('email')?.touched">
+                    <p class="text-xs text-gray-500 mt-1">This email is used for login authentication</p>
+                    <div *ngIf="tenantForm.get('email')?.invalid && tenantForm.get('email')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        <span *ngIf="tenantForm.get('email')?.errors?.['required']">Email is required</span>
+                        <span *ngIf="tenantForm.get('email')?.errors?.['email']">Please enter a valid email</span>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Password <span class="text-red-500"
+                            *ngIf="!editMode">*</span></label>
+                    <input type="password" formControlName="password"
+                        placeholder="{{ editMode ? 'Leave blank to keep current' : 'SecurePass123' }}"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+                        [class.border-red-500]="tenantForm.get('password')?.invalid && tenantForm.get('password')?.touched">
+                    <div *ngIf="tenantForm.get('password')?.invalid && tenantForm.get('password')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        <span *ngIf="tenantForm.get('password')?.errors?.['required']">Password is required</span>
+                        <span *ngIf="tenantForm.get('password')?.errors?.['minlength']">Password must be at least 6
+                            characters</span>
+                    </div>
+                </div>
+
+                <!-- Name -->
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Name <span class="text-red-500">*</span></label>
+                    <input type="text" formControlName="name" placeholder="John Doe"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+                        [class.border-red-500]="tenantForm.get('name')?.invalid && tenantForm.get('name')?.touched">
+                    <div *ngIf="tenantForm.get('name')?.invalid && tenantForm.get('name')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        Name is required
+                    </div>
+                </div>
+
+                <!-- Tenant Name -->
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Tenant Name <span class="text-red-500">*</span></label>
+                    <input type="text" formControlName="tenantName" placeholder="Acme Corporation"
+                        (input)="onTenantNameChange()"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+                        [class.border-red-500]="tenantForm.get('tenantName')?.invalid && tenantForm.get('tenantName')?.touched">
+                    <div *ngIf="tenantForm.get('tenantName')?.invalid && tenantForm.get('tenantName')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        Tenant name is required
+                    </div>
+                </div>
+
+                <!-- Tenant Slug -->
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Tenant Slug <span class="text-red-500">*</span></label>
+                    <input type="text" formControlName="tenantSlug" placeholder="acme-corp"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+                        [class.border-red-500]="tenantForm.get('tenantSlug')?.invalid && tenantForm.get('tenantSlug')?.touched">
+                    <div *ngIf="tenantForm.get('tenantSlug')?.invalid && tenantForm.get('tenantSlug')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        Tenant slug is required
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Organization Contact Information -->
+        <div class="mb-8 bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+            <h3 class="text-indigo-500 text-sm font-medium mb-5 pb-2 border-b border-gray-100">Organization Contact
+                Information</h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Contact Email -->
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Contact Email <span
+                            class="text-red-500">*</span></label>
+                    <input type="email" formControlName="contactEmail" placeholder="contact@company.com"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+                        [class.border-red-500]="tenantForm.get('contactEmail')?.invalid && tenantForm.get('contactEmail')?.touched">
+                    <p class="text-xs text-gray-500 mt-1">Organization's business contact email (not used for login)</p>
+                    <div *ngIf="tenantForm.get('contactEmail')?.invalid && tenantForm.get('contactEmail')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        <span *ngIf="tenantForm.get('contactEmail')?.errors?.['required']">Contact email is
+                            required</span>
+                        <span *ngIf="tenantForm.get('contactEmail')?.errors?.['email']">Please enter a valid
+                            email</span>
+                    </div>
+                </div>
+
+                <!-- Phone Number -->
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Phone Number <span class="text-red-500">*</span></label>
+                    <input type="tel" formControlName="phone" placeholder="+1-555-0123" maxlength="16"
+                        (input)="onPhoneInput($event)"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+                        [class.border-red-500]="tenantForm.get('phone')?.invalid && tenantForm.get('phone')?.touched">
+                    <div *ngIf="tenantForm.get('phone')?.invalid && tenantForm.get('phone')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        <span *ngIf="tenantForm.get('phone')?.errors?.['required']">Phone number is required</span>
+                        <span *ngIf="tenantForm.get('phone')?.errors?.['minlength']">Phone number must be at least 10
+                            characters</span>
+                        <span *ngIf="tenantForm.get('phone')?.errors?.['maxlength']">Phone number must not exceed 16
+                            characters</span>
+                    </div>
+                </div>
+
+                <!-- Primary Address -->
+                <div class="flex flex-col md:col-span-2 lg:col-span-1">
+                    <label class="text-sm text-gray-700 mb-1.5">Primary Address <span
+                            class="text-red-500">*</span></label>
+                    <textarea formControlName="address" placeholder="123 Main St, City, State, ZIP" rows="2"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+                        [class.border-red-500]="tenantForm.get('address')?.invalid && tenantForm.get('address')?.touched"></textarea>
+                    <div *ngIf="tenantForm.get('address')?.invalid && tenantForm.get('address')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        Primary address is required
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Billing Information -->
+        <div class="mb-8 bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+            <h3 class="text-indigo-500 text-sm font-medium mb-5 pb-2 border-b border-gray-100">Billing Information</h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Billing Email -->
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Billing Email Address <span
+                            class="text-red-500">*</span></label>
+                    <input type="email" formControlName="billingEmail" placeholder="billing@company.com"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+                        [class.border-red-500]="tenantForm.get('billingEmail')?.invalid && tenantForm.get('billingEmail')?.touched">
+                    <div *ngIf="tenantForm.get('billingEmail')?.invalid && tenantForm.get('billingEmail')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        <span *ngIf="tenantForm.get('billingEmail')?.errors?.['required']">Billing email is
+                            required</span>
+                        <span *ngIf="tenantForm.get('billingEmail')?.errors?.['email']">Please enter a valid
+                            email</span>
+                    </div>
+                </div>
+
+                <!-- Billing Address -->
+                <div class="flex flex-col md:col-span-2 lg:col-span-1">
+                    <label class="text-sm text-gray-700 mb-1.5">Billing Address <span
+                            class="text-red-500">*</span></label>
+                    <textarea formControlName="billingAddress" placeholder="456 Billing St, City, State, ZIP" rows="2"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+                        [class.border-red-500]="tenantForm.get('billingAddress')?.invalid && tenantForm.get('billingAddress')?.touched"></textarea>
+                    <div *ngIf="tenantForm.get('billingAddress')?.invalid && tenantForm.get('billingAddress')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        Billing address is required
+                    </div>
+                </div>
+
+                <!-- Tax ID / VAT Number -->
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Tax ID / VAT Number</label>
+                    <input type="text" formControlName="taxId" placeholder="TAX-123456" maxlength="15"
+                        (input)="onTaxIdInput($event)"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+                        [class.border-red-500]="tenantForm.get('taxId')?.invalid && tenantForm.get('taxId')?.touched">
+                    <div *ngIf="tenantForm.get('taxId')?.invalid && tenantForm.get('taxId')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        <span *ngIf="tenantForm.get('taxId')?.errors?.['taxIdInvalid']">Tax ID must be 10 to 15
+                            digits</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-3">
+            <button type="button" (click)="cancel()"
+                class="bg-white text-gray-700 px-6 py-2 rounded text-sm font-medium border border-gray-300 hover:bg-gray-50 transition-colors shadow-sm">
+                Cancel
+            </button>
+            <button type="submit"
+                class="bg-indigo-500 text-white px-6 py-2 rounded text-sm font-medium hover:bg-indigo-600 transition-colors shadow-sm">
+                {{ editMode ? 'Update Tenant' : 'Save Tenant' }}
+            </button>
+        </div>
+    </form>
+
+    <!-- User Modal (Common for Add and Edit) -->
+    <div *ngIf="showUserModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-gray-800">{{ userEditMode ? 'Edit User: ' + editingUser?.name : 'Add
+                    User to Tenant' }}</h3>
+                <button (click)="closeUserModal()" class="text-gray-400 hover:text-gray-600">
+                    <span class="text-2xl">×</span>
+                </button>
+            </div>
+            <form [formGroup]="userForm" (ngSubmit)="onUserSubmit()" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" formControlName="userName" placeholder="Enter user's full name"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                        [class.border-red-500]="userForm.get('userName')?.invalid && userForm.get('userName')?.touched">
+                    <div *ngIf="userForm.get('userName')?.invalid && userForm.get('userName')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        Full name is required
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                    <input type="email" formControlName="userEmail" placeholder="user@example.com"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                        [class.border-red-500]="userForm.get('userEmail')?.invalid && userForm.get('userEmail')?.touched">
+                    <div *ngIf="userForm.get('userEmail')?.invalid && userForm.get('userEmail')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        <span *ngIf="userForm.get('userEmail')?.errors?.['required']">Email address is required</span>
+                        <span *ngIf="userForm.get('userEmail')?.errors?.['email']">Please enter a valid email</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" formControlName="userPassword"
+                        [placeholder]="userEditMode ? 'Leave blank to keep current' : 'Minimum 6 characters'"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                        [class.border-red-500]="userForm.get('userPassword')?.invalid && userForm.get('userPassword')?.touched">
+                    <div *ngIf="userForm.get('userPassword')?.invalid && userForm.get('userPassword')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        <span *ngIf="userForm.get('userPassword')?.errors?.['required']">Password is required</span>
+                        <span *ngIf="userForm.get('userPassword')?.errors?.['minlength']">Password must be at least 6
+                            characters</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Role</label>
+                    <select formControlName="userRole"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                        [class.border-red-500]="userForm.get('userRole')?.invalid && userForm.get('userRole')?.touched">
+                        <option value="" disabled>Select Role</option>
+                        <option *ngFor="let role of dropdownRoles" [value]="role.id">{{ role.name }}</option>
+                    </select>
+                    <div *ngIf="userForm.get('userRole')?.invalid && userForm.get('userRole')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        Please select a role
+                    </div>
+                </div>
+                <div class="flex items-center gap-2" *ngIf="userEditMode">
+                    <input type="checkbox" formControlName="isActive" id="userActive"
+                        class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <label for="userActive" class="text-sm font-medium text-gray-700">Active</label>
+                </div>
+                <div class="pt-4 flex justify-end gap-3">
+                    <button type="button" (click)="closeUserModal()"
+                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 text-sm font-medium text-white bg-indigo-500 rounded-lg hover:bg-indigo-600 shadow-sm">
+                        {{ userEditMode ? 'Update User' : 'Add User' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Role Modal (Common for Add and Edit) -->
+    <div *ngIf="showRoleModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-gray-800">{{ roleEditMode ? 'Edit Role' : 'Create New Role' }}</h3>
+                <button (click)="closeRoleModal()" class="text-gray-400 hover:text-gray-600">
+                    <span class="text-2xl">×</span>
+                </button>
+            </div>
+            <form [formGroup]="roleForm" (ngSubmit)="onRoleSubmit()" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Role Name</label>
+                    <input type="text" formControlName="roleName" placeholder="e.g., Manager, Editor"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                    <textarea formControlName="roleDescription" placeholder="What can this role do?" rows="3"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"></textarea>
+                </div>
+                <div class="pt-4 flex justify-end gap-3">
+                    <button type="button" (click)="closeRoleModal()"
+                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 text-sm font-medium text-white bg-indigo-500 rounded-lg hover:bg-indigo-600 shadow-sm">
+                        {{ roleEditMode ? 'Update Role' : 'Create Role' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Invite User Modal -->
+    <div *ngIf="showInviteUserModal"
+        class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-gray-800">Invite User</h3>
+                <button (click)="closeInviteUserModal()" class="text-gray-400 hover:text-gray-600">
+                    <span class="text-2xl">×</span>
+                </button>
+            </div>
+            <form [formGroup]="inviteForm" (ngSubmit)="onInviteSubmit()" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                    <input type="email" formControlName="inviteEmail" placeholder="user@example.com"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Role</label>
+                    <select formControlName="inviteRole"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        <option *ngFor="let role of dropdownRoles" [value]="role.id">{{ role.name }}</option>
+                    </select>
+                </div>
+                <div class="pt-4 flex justify-end gap-3">
+                    <button type="button" (click)="closeInviteUserModal()"
+                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 text-sm font-medium text-white bg-indigo-500 rounded-lg hover:bg-indigo-600 shadow-sm">
+                        Send Invitation
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Plan Confirmation Modal -->
+    <div *ngIf="showPlanConfirmationModal"
+        class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-gray-800">Confirm Plan Change</h3>
+                <button (click)="closePlanConfirmation()" class="text-gray-400 hover:text-gray-600">
+                    <span class="text-2xl">×</span>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-gray-600">Are you sure you want to change the plan for <span class="font-bold">{{
+                        selectedTenant?.tenantName }}</span> to <span class="font-bold text-indigo-500">{{
+                        selectedPlan?.name }}</span>?</p>
+
+                <div class="bg-indigo-50 p-4 rounded-lg">
+                    <p class="text-sm text-indigo-700 font-medium">New Plan Details:</p>
+                    <ul class="mt-2 space-y-1">
+                        <li class="text-xs text-indigo-600 flex items-center gap-2">✓ {{ selectedPlan?.price }} / month
+                        </li>
+                        <li *ngFor="let feature of selectedPlan?.features"
+                            class="text-xs text-indigo-600 flex items-center gap-2">✓ {{ feature }}</li>
+                    </ul>
+                </div>
+
+                <div class="pt-4 flex justify-end gap-3">
+                    <button type="button" (click)="closePlanConfirmation()"
+                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="button" (click)="confirmPlanChange()"
+                        class="px-4 py-2 text-sm font-medium text-white bg-indigo-500 rounded-lg hover:bg-indigo-600 shadow-sm">
+                        Confirm Change
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Plan Modal -->
+    <div *ngIf="showCustomPlanModal"
+        class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-xl max-w-2xl w-full overflow-hidden">
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-gray-800">Create Custom Plan for {{ selectedTenant?.tenantName }}</h3>
+                <button (click)="closeCustomPlanModal()" class="text-gray-400 hover:text-gray-600">
+                    <span class="text-2xl">×</span>
+                </button>
+            </div>
+            <form [formGroup]="customPlanForm" (ngSubmit)="onCustomPlanSubmit()"
+                class="p-6 overflow-y-auto max-h-[80vh]">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Plan Code (Unique)</label>
+                        <input type="text" formControlName="name" placeholder="e.g., custom-pro-acme"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Display Name</label>
+                        <input type="text" formControlName="displayName" placeholder="e.g., Acme Custom Pro"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Monthly Price ($)</label>
+                        <input type="number" formControlName="price"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Yearly Price ($)</label>
+                        <input type="number" formControlName="yearlyPrice"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Max Users (-1 for unlimited)</label>
+                        <input type="number" formControlName="maxUsers"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Max Storage (MB, -1 for
+                            unlimited)</label>
+                        <input type="number" formControlName="maxStorage"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Max Conversations / Month</label>
+                        <input type="number" formControlName="maxConversationsPerMonth"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Max Messages / Conversation</label>
+                        <input type="number" formControlName="maxMessagesPerConversation"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Max Documents</label>
+                        <input type="number" formControlName="maxDocuments"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Max API Calls / Month</label>
+                        <input type="number" formControlName="maxApiCallsPerMonth"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                    </div>
+                </div>
+                <div class="mt-4 flex gap-4">
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" formControlName="isPublic" id="planPublic"
+                            class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                        <label for="planPublic" class="text-sm font-medium text-gray-700">Publicly Visible</label>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" formControlName="isActive" id="planActive"
+                            class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                        <label for="planActive" class="text-sm font-medium text-gray-700">Active</label>
+                    </div>
+                </div>
+                <div class="pt-6 flex justify-end gap-3">
+                    <button type="button" (click)="closeCustomPlanModal()"
+                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 text-sm font-medium text-white bg-indigo-500 rounded-lg hover:bg-indigo-600 shadow-sm">
+                        Create Custom Plan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Suspend Subscription Modal -->
+    <div *ngIf="showSuspendModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 p-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Suspend Subscription</h3>
+            <p class="text-sm text-gray-600 mb-4">
+                Are you sure you want to suspend this subscription? The tenant will lose access to their account
+                immediately.
+            </p>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Reason (Optional)</label>
+                <textarea #suspendReason
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                    rows="3" placeholder="Enter reason for suspension..."></textarea>
+            </div>
+            <div class="flex justify-end gap-3">
+                <button (click)="closeSuspendModal()"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                    Cancel
+                </button>
+                <button (click)="confirmSuspend(suspendReason.value)"
+                    class="px-4 py-2 text-sm font-medium text-white bg-yellow-500 rounded-lg hover:bg-yellow-600">
+                    Suspend Subscription
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cancel Subscription Modal -->
+    <div *ngIf="showCancelModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 p-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Cancel Subscription</h3>
+            <p class="text-sm text-gray-600 mb-4">
+                Choose how to cancel this subscription:
+            </p>
+            <div class="space-y-3 mb-6">
+                <div class="p-4 bg-orange-50 border border-orange-200 rounded-lg">
+                    <h4 class="font-medium text-gray-800 mb-1">Schedule Cancellation</h4>
+                    <p class="text-xs text-gray-600 mb-3">
+                        Subscription will remain active until the end of the current billing period ({{
+                        subscription?.billingEnd }})
+                    </p>
+                    <button (click)="confirmScheduleCancel()"
+                        class="w-full px-4 py-2 text-sm font-medium text-white bg-orange-500 rounded-lg hover:bg-orange-600">
+                        Schedule Cancellation
+                    </button>
+                </div>
+                <div class="p-4 bg-red-50 border border-red-200 rounded-lg">
+                    <h4 class="font-medium text-gray-800 mb-1">Cancel Immediately</h4>
+                    <p class="text-xs text-gray-600 mb-3">
+                        Subscription will be cancelled now. Tenant loses access immediately.
+                    </p>
+                    <button (click)="confirmCancelImmediately()"
+                        class="w-full px-4 py-2 text-sm font-medium text-white bg-red-500 rounded-lg hover:bg-red-600">
+                        Cancel Immediately
+                    </button>
+                </div>
+            </div>
+            <div class="flex justify-end">
+                <button (click)="closeCancelModal()"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

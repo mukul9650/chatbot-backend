@@ -1,0 +1,57 @@
+<app-toast />
+<app-confirm />
+<div class="app-container">
+  <header class="header" *ngIf="isAuthenticated() && !isLoginPage()">
+    <div class="header-content">
+      <div class="header-left">
+        <div class="logo-container">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+            stroke="currentColor" class="logo-icon">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+          </svg>
+          <span class="logo-text">CRM</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <ng-container *ngFor="let menu of dynamicMenus">
+          <div *ngIf="menu.children && menu.children.length > 0" class="menu-dropdown">
+            <span class="nav-link dropdown-toggle">
+              {{ menu.displayName }}
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                stroke="currentColor" class="dropdown-arrow">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+              </svg>
+            </span>
+            <div class="dropdown-content">
+              <a *ngFor="let child of menu.children" [routerLink]="child.route" routerLinkActive="active"
+                class="dropdown-item">
+                {{ child.displayName }}
+              </a>
+            </div>
+          </div>
+          <a *ngIf="!menu.children || menu.children.length === 0" [routerLink]="menu.route" routerLinkActive="active"
+            class="nav-link">
+            {{ menu.displayName }}
+          </a>
+        </ng-container>
+      </nav>
+
+      <div class="header-right">
+        <button (click)="logout()" class="logout-btn">
+          <span>Logout</span>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+            stroke="currentColor" class="logout-icon">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <router-outlet />
+  </main>
+</div>

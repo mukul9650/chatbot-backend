@@ -1,0 +1,14 @@
+/* Scoped styles for template master page */
+tr td.max-w-xs {
+  max-width: 12rem;
+}
+
+.variable-chip:hover {
+  background-color: rgb(224 231 255);
+  border-color: rgb(129 140 248);
+}
+
+.drop-zone.drag-over {
+  outline: 2px solid rgb(99 102 241);
+  outline-offset: -2px;
+}

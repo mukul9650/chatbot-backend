@@ -1,0 +1,134 @@
+<div class="p-5 max-w-7xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-indigo-500 text-2xl font-medium">
+            {{ viewMode === 'list' ? 'Roles & Permissions' : (isEditing ? 'Edit Role' : 'Create Role') }}
+        </h2>
+        <button *ngIf="viewMode === 'list'" (click)="openAddModal()"
+            class="bg-indigo-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-indigo-600 transition-colors shadow-sm flex items-center gap-2">
+            <span class="text-xl">+</span> Create Role
+        </button>
+        <button *ngIf="viewMode === 'form'" (click)="cancel()"
+            class="bg-white text-gray-700 px-4 py-2 rounded text-sm font-medium border border-gray-300 hover:bg-gray-50 transition-colors shadow-sm flex items-center gap-2">
+            <span>←</span> Back to Roles
+        </button>
+    </div>
+
+    <!-- List View -->
+    <div *ngIf="viewMode === 'list'" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div *ngFor="let role of roles"
+            class="bg-white p-6 rounded-lg shadow-sm border border-gray-100 hover:shadow-md transition-shadow relative group">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-gray-800">{{ role.name }}</h3>
+                    <p class="text-sm text-gray-500 mt-1">{{ role.description || 'No description provided' }}</p>
+                </div>
+                <span [class]="role.isSystem ? 'bg-purple-100 text-purple-700' : 'bg-green-100 text-green-700'"
+                    class="px-2 py-1 rounded text-xs font-bold uppercase">
+                    {{ role.isSystem ? 'System' : 'Custom' }}
+                </span>
+            </div>
+
+            <div class="flex justify-between items-center mt-6 pt-4 border-t border-gray-50">
+                <span class="text-xs font-medium text-gray-400">
+                    {{ role.rolePermissions?.length || 0 }} Permissions
+                </span>
+                <div class="flex gap-2" *ngIf="!role.isSystem">
+                    <button (click)="openEditModal(role)"
+                        class="text-indigo-500 hover:bg-indigo-50 p-1.5 rounded transition-colors text-xs font-medium">
+                        Edit
+                    </button>
+                    <button (click)="deleteRole(role.id)"
+                        class="text-red-500 hover:bg-red-50 p-1.5 rounded transition-colors text-xs font-medium">
+                        Delete
+                    </button>
+                </div>
+                <div *ngIf="role.isSystem" class="text-xs text-gray-400 italic">
+                    Cannot be modified
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form View -->
+    <form *ngIf="viewMode === 'form'" [formGroup]="roleForm" (ngSubmit)="onSubmit()" class="space-y-6">
+        <!-- Role Details -->
+        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+            <h3 class="text-gray-800 font-bold mb-4 pb-2 border-b border-gray-50">Role Details</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Role Name <span class="text-red-500">*</span></label>
+                    <input type="text" formControlName="name" placeholder="e.g. Sales Manager"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+                        [class.border-red-500]="roleForm.get('name')?.invalid && roleForm.get('name')?.touched">
+                    <span *ngIf="roleForm.get('name')?.invalid && roleForm.get('name')?.touched"
+                        class="text-xs text-red-500 mt-1">
+                        Role name is required
+                    </span>
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Description</label>
+                    <input type="text" formControlName="description" placeholder="Short description of responsibilities"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+                </div>
+            </div>
+        </div>
+
+        <!-- Permissions Matrix -->
+        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+            <h3 class="text-gray-800 font-bold mb-4 pb-2 border-b border-gray-50">Permissions</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-50 border-b border-gray-100">
+                            <th class="px-4 py-3 text-sm font-medium text-gray-600 w-1/4">
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" [checked]="isAllSelected()" (change)="toggleAllPermissions()"
+                                        class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500 transition-all cursor-pointer">
+                                    <span>Module</span>
+                                </div>
+                            </th>
+                            <th class="px-4 py-3 text-sm font-medium text-gray-600 text-center">Create</th>
+                            <th class="px-4 py-3 text-sm font-medium text-gray-600 text-center">Read</th>
+                            <th class="px-4 py-3 text-sm font-medium text-gray-600 text-center">Update</th>
+                            <th class="px-4 py-3 text-sm font-medium text-gray-600 text-center">Delete</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let mod of modules"
+                            class="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                            <td class="px-4 py-3 text-sm font-bold text-gray-800 bg-gray-50/30"
+                                [class.pl-12]="mod.isChild">
+                                <div class="flex items-center gap-2">
+                                    <span *ngIf="mod.isChild" class="text-gray-300">↳</span>
+                                    <span>{{ mod.displayName }}</span>
+                                </div>
+                            </td>
+                            <td class="px-4 py-3 text-center"
+                                *ngFor="let action of ['create', 'read', 'update', 'delete']">
+                                <ng-container
+                                    *ngIf="permissionMatrix[mod.name] && permissionMatrix[mod.name][action] as pId">
+                                    <input type="checkbox" [checked]="isPermissionSelected(pId)"
+                                        (change)="togglePermission(pId)"
+                                        class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500 transition-all cursor-pointer">
+                                </ng-container>
+                                <span *ngIf="!permissionMatrix[mod.name] || !permissionMatrix[mod.name][action]"
+                                    class="text-gray-300">-</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-3">
+            <button type="button" (click)="cancel()"
+                class="bg-white text-gray-700 px-6 py-2 rounded text-sm font-medium border border-gray-300 hover:bg-gray-50 transition-colors shadow-sm">
+                Cancel
+            </button>
+            <button type="submit" [disabled]="roleForm.invalid"
+                class="bg-indigo-500 text-white px-6 py-2 rounded text-sm font-medium hover:bg-indigo-600 transition-colors shadow-sm disabled:opacity-50">
+                {{ isEditing ? 'Update Role' : 'Create Role' }}
+            </button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,208 @@
+/* Dashboard specific styles */
+.app-dashboard {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Smooth transitions for interactive elements */
+button,
+a {
+    transition: all 0.2s ease;
+}
+
+/* Custom scrollbar for activity feed */
+.space-y-4::-webkit-scrollbar {
+    width: 6px;
+}
+
+.space-y-4::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.space-y-4::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.space-y-4::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Explicit classes so Tailwind JIT does not drop dynamic color utilities */
+.stat-icon-wrap {
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+}
+
+.stat-icon-wrap-indigo {
+    background-color: #e0e7ff;
+}
+
+.stat-icon-wrap-blue {
+    background-color: #dbeafe;
+}
+
+.stat-icon-wrap-green {
+    background-color: #d1fae5;
+}
+
+.stat-icon-wrap-purple {
+    background-color: #ede9fe;
+}
+
+.stat-icon-wrap-amber {
+    background-color: #fef3c7;
+}
+
+.stat-icon-wrap-gray {
+    background-color: #f3f4f6;
+}
+
+.stat-icon-wrap-slate {
+    background-color: #e2e8f0;
+}
+
+.stat-icon-svg {
+    width: 2rem;
+    height: 2rem;
+}
+
+.stat-icon-svg-indigo {
+    color: #4f46e5;
+}
+
+.stat-icon-svg-blue {
+    color: #2563eb;
+}
+
+.stat-icon-svg-green {
+    color: #059669;
+}
+
+.stat-icon-svg-purple {
+    color: #7c3aed;
+}
+
+.stat-icon-svg-gray {
+    color: #6b7280;
+}
+
+.stat-icon-svg-slate {
+    color: #475569;
+}
+
+.stat-icon-svg-amber {
+    color: #d97706;
+}
+
+.activity-dot-outer {
+    padding: 0.5rem;
+    border-radius: 9999px;
+}
+
+.activity-dot-outer-green {
+    background-color: #d1fae5;
+}
+
+.activity-dot-outer-blue {
+    background-color: #dbeafe;
+}
+
+.activity-dot-inner {
+    height: 0.5rem;
+    width: 0.5rem;
+    border-radius: 9999px;
+}
+
+.activity-dot-inner-green {
+    background-color: #059669;
+}
+
+.activity-dot-inner-blue {
+    background-color: #2563eb;
+}
+
+.qa-icon-wrap {
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+}
+
+.qa-indigo {
+    background-color: #e0e7ff;
+}
+
+.qa-blue {
+    background-color: #dbeafe;
+}
+
+.qa-green {
+    background-color: #d1fae5;
+}
+
+.qa-purple {
+    background-color: #ede9fe;
+}
+
+.qa-gray {
+    background-color: #f3f4f6;
+}
+
+.qa-icon-svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.qa-svg-indigo {
+    color: #4f46e5;
+}
+
+.qa-svg-blue {
+    color: #2563eb;
+}
+
+.qa-svg-green {
+    color: #059669;
+}
+
+.qa-svg-purple {
+    color: #7c3aed;
+}
+
+.qa-svg-gray {
+    color: #6b7280;
+}
+
+.revenue-bar {
+    width: 100%;
+    border-radius: 0.25rem 0.25rem 0 0;
+    min-height: 4px;
+    transition: opacity 0.15s ease, filter 0.15s ease;
+}
+
+.revenue-bar:hover {
+    filter: brightness(1.05);
+}
+
+.revenue-bar-up {
+    background-color: #10b981;
+}
+
+.revenue-bar-down {
+    background-color: #ef4444;
+}
+
+.revenue-bar-neutral {
+    background-color: #94a3b8;
+}

@@ -1,0 +1,266 @@
+<div class="p-5 max-w-7xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-indigo-500 text-2xl font-medium">
+            {{ viewMode === 'list' ? 'Subscription Plans' : (editMode ? 'Edit Plan' : 'Add Plan') }}
+        </h2>
+        <button *ngIf="viewMode === 'list'" (click)="addPlan()"
+            class="bg-indigo-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-indigo-600 transition-colors shadow-sm flex items-center gap-2">
+            <span class="text-lg">+</span> Add Plan
+        </button>
+        <button *ngIf="viewMode === 'form'" (click)="cancel()"
+            class="bg-white text-gray-700 px-4 py-2 rounded text-sm font-medium border border-gray-300 hover:bg-gray-50 transition-colors shadow-sm flex items-center gap-2">
+            <span>←</span> Back to List
+        </button>
+    </div>
+
+    <!-- List View -->
+    <div *ngIf="viewMode === 'list'" class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
+        <!-- Pagination Above Table -->
+        <div class="px-6 py-4 bg-gray-50 border-b border-gray-100">
+            <app-pagination [currentPage]="pagination.page" [pageSize]="pagination.limit"
+                [totalItems]="pagination.total" [totalPages]="pagination.totalPages" itemName="plans"
+                (pageChange)="loadPlans($event)" (limitChange)="pagination.limit = $event; loadPlans(1)">
+            </app-pagination>
+        </div>
+
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-gray-50 border-b border-gray-100">
+                    <th class="px-6 py-4 text-sm font-medium text-gray-600">Display Name</th>
+                    <th class="px-6 py-4 text-sm font-medium text-gray-600">Plan Code</th>
+                    <th class="px-6 py-4 text-sm font-medium text-gray-600">Price</th>
+                    <th class="px-6 py-4 text-sm font-medium text-gray-600">Status</th>
+                    <th class="px-6 py-4 text-sm font-medium text-gray-600 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let plan of (pagedPlans.length > 0 ? pagedPlans : plans)"
+                    class="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 text-sm text-gray-800 font-medium">{{ plan.displayName }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">{{ plan.name }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">${{ plan.price }}/mo</td>
+                    <td class="px-6 py-4 text-sm">
+                        <span [class]="plan.isActive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'"
+                            class="px-2 py-0.5 rounded-full text-xs font-medium">
+                            {{ plan.isActive ? 'Active' : 'Inactive' }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-right">
+                        <div class="flex justify-end gap-2">
+                            <button (click)="editPlan(plan)" title="Edit Plan"
+                                class="p-2 text-indigo-500 hover:bg-indigo-50 rounded-full transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+                                </svg>
+                            </button>
+                            <button (click)="deletePlan(plan)" title="Delete Plan"
+                                class="p-2 text-red-500 hover:bg-red-50 rounded-full transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <tr *ngIf="plans.length === 0">
+                    <td colspan="5" class="px-6 py-10 text-center text-gray-500">
+                        No plans found. Click "Add Plan" to create one.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Form View -->
+    <form *ngIf="viewMode === 'form'" [formGroup]="planForm" (ngSubmit)="onSubmit()" class="space-y-6">
+        <!-- 1. Plan Identity -->
+        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+            <h3 class="text-indigo-500 text-sm font-medium mb-5 pb-2 border-b border-gray-100">1. Plan Identity</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Plan Name <span class="text-red-500">*</span></label>
+                    <input type="text" formControlName="displayName" placeholder="e.g. Professional"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+                        [class.border-red-500]="planForm.get('displayName')?.invalid && planForm.get('displayName')?.touched">
+                    <div *ngIf="planForm.get('displayName')?.invalid && planForm.get('displayName')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        Display name is required
+                    </div>
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Plan Code <span class="text-red-500">*</span></label>
+                    <input type="text" formControlName="name" placeholder="e.g. pro"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+                        [class.border-red-500]="planForm.get('name')?.invalid && planForm.get('name')?.touched">
+                    <div *ngIf="planForm.get('name')?.invalid && planForm.get('name')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        Plan code is required
+                    </div>
+                </div>
+                <div class="flex flex-col md:col-span-2 lg:col-span-1">
+                    <label class="text-sm text-gray-700 mb-1.5">Description</label>
+                    <input type="text" formControlName="description" placeholder="Short description of the plan"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Pricing -->
+        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+            <h3 class="text-indigo-500 text-sm font-medium mb-5 pb-2 border-b border-gray-100">2. Pricing</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Monthly Price (INR) <span
+                            class="text-red-500">*</span></label>
+                    <input type="number" formControlName="price"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+                        [class.border-red-500]="planForm.get('price')?.invalid && planForm.get('price')?.touched">
+                    <div *ngIf="planForm.get('price')?.invalid && planForm.get('price')?.touched"
+                        class="text-red-500 text-xs mt-1">
+                        Price is required
+                    </div>
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Yearly Price (INR)</label>
+                    <input type="number" formControlName="yearlyPrice"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+                </div>
+                <div class="flex items-center gap-2 pt-6">
+                    <input type="checkbox" formControlName="isPublic" id="isPublic"
+                        class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <label for="isPublic" class="text-sm font-medium text-gray-700">Is Public</label>
+                </div>
+                <div class="flex items-center gap-2 pt-6">
+                    <input type="checkbox" formControlName="isActive" id="isActive"
+                        class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <label for="isActive" class="text-sm font-medium text-gray-700">Is Active</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Usage Limits -->
+        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+            <h3 class="text-indigo-500 text-sm font-medium mb-5 pb-2 border-b border-gray-100">3. Usage Limits (-1 for
+                Unlimited)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-6">
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Max Users</label>
+                    <input type="number" formControlName="maxUsers"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Max Conv/Mo</label>
+                    <input type="number" formControlName="maxConversationsPerMonth"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Max Msg/Conv</label>
+                    <input type="number" formControlName="maxMessagesPerConversation"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Storage (MB)</label>
+                    <input type="number" formControlName="maxStorage"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Max Docs</label>
+                    <input type="number" formControlName="maxDocuments"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">API Calls/Mo</label>
+                    <input type="number" formControlName="maxApiCallsPerMonth"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Features -->
+        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+            <h3 class="text-indigo-500 text-sm font-medium mb-5 pb-2 border-b border-gray-100">4. Features</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="flex flex-col md:col-span-2">
+                    <label class="text-sm text-gray-700 mb-1.5">Allowed AI Models</label>
+                    <ng-select [items]="aiModels" bindLabel="name" bindValue="id" [multiple]="true"
+                        formControlName="allowedAiModels" placeholder="Select AI Models"
+                        class="text-sm custom-ng-select">
+                    </ng-select>
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Analytics Level</label>
+                    <select formControlName="analyticsLevel"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+                        <option *ngFor="let level of analyticsLevels" [value]="level">{{ level }}</option>
+                    </select>
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-sm text-gray-700 mb-1.5">Custom Branding</label>
+                    <select formControlName="customBranding"
+                        class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+                        <option *ngFor="let level of brandingLevels" [value]="level">{{ level }}</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" formControlName="apiAccess" id="apiAccess"
+                        class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <label for="apiAccess" class="text-sm font-medium text-gray-700">API Access</label>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" formControlName="webhooks" id="webhooks"
+                        class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <label for="webhooks" class="text-sm font-medium text-gray-700">Webhooks</label>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" formControlName="customIntegrations" id="customIntegrations"
+                        class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <label for="customIntegrations" class="text-sm font-medium text-gray-700">Custom
+                        Integrations</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Enterprise Toggles -->
+        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+            <h3 class="text-indigo-500 text-sm font-medium mb-5 pb-2 border-b border-gray-100">5. Enterprise Toggles
+            </h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" formControlName="sso" id="sso"
+                        class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <label for="sso" class="text-sm font-medium text-gray-700">SSO</label>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" formControlName="customDomain" id="customDomain"
+                        class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <label for="customDomain" class="text-sm font-medium text-gray-700">Custom Domain</label>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" formControlName="sla" id="sla"
+                        class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <label for="sla" class="text-sm font-medium text-gray-700">SLA</label>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" formControlName="compliance" id="compliance"
+                        class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                    <label for="compliance" class="text-sm font-medium text-gray-700">Compliance</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-3">
+            <button type="button" (click)="cancel()"
+                class="bg-white text-gray-700 px-6 py-2 rounded text-sm font-medium border border-gray-300 hover:bg-gray-50 transition-colors shadow-sm">
+                Cancel
+            </button>
+            <button type="submit"
+                class="bg-indigo-500 text-white px-6 py-2 rounded text-sm font-medium hover:bg-indigo-600 transition-colors shadow-sm">
+                {{ editMode ? 'Update Plan' : 'Save Plan' }}
+            </button>
+        </div>
+    </form>
+</div>

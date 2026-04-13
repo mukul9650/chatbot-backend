@@ -1,0 +1,377 @@
+<div class="settings-container p-4 md:p-8 animate-fade-in">
+    <!-- Header Section -->
+    <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-3xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                Account Settings
+            </h2>
+            <p class="text-gray-500 mt-1">Manage your professional profile and account security</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <span
+                class="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-full text-xs font-semibold border border-indigo-100">
+                Premium Account
+            </span>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Sidebar Navigation -->
+        <div class="lg:col-span-3">
+            <div
+                class="bg-white/80 backdrop-blur-md rounded-2xl shadow-xl border border-white/20 overflow-hidden sticky top-8">
+                <div class="p-4 space-y-2">
+                    <button (click)="setActiveTab('profile')" [class.active-nav]="activeTab === 'profile'"
+                        class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 hover:bg-indigo-50 group">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                            stroke="currentColor" class="w-5 h-5 group-hover:scale-110 transition-transform">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                        </svg>
+                        Profile Details
+                    </button>
+                    <button (click)="setActiveTab('preferences')" [class.active-nav]="activeTab === 'preferences'"
+                        class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 hover:bg-indigo-50 group">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                            stroke="currentColor" class="w-5 h-5 group-hover:scale-110 transition-transform">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 0 1 0 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 0 1-.22.127c-.332.183-.582.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 0 1 0-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.127.332-.184.582-.496.644-.869l.214-1.281Z" />
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                        </svg>
+                        Preferences
+                    </button>
+                    <button (click)="setActiveTab('sessions')" [class.active-nav]="activeTab === 'sessions'"
+                        class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 hover:bg-indigo-50 group">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                            stroke="currentColor" class="w-5 h-5 group-hover:scale-110 transition-transform">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25" />
+                        </svg>
+                        Active Sessions
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="lg:col-span-9">
+            <div
+                class="bg-white/80 backdrop-blur-md rounded-2xl shadow-xl border border-white/20 p-6 md:p-8 min-h-[600px]">
+
+                <!-- Loading State -->
+                <div *ngIf="isLoading" class="flex flex-col items-center justify-center py-20">
+                    <div
+                        class="w-12 h-12 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin mb-4">
+                    </div>
+                    <p class="text-gray-500 font-medium">Loading your profile...</p>
+                </div>
+
+                <!-- Profile Tab -->
+                <div *ngIf="activeTab === 'profile'" class="animate-slide-up">
+                    <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+                        <div class="space-y-8">
+                            <!-- Avatar Section -->
+                            <div
+                                class="flex flex-col md:flex-row items-center gap-8 p-6 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl border border-indigo-100/50">
+                                <div class="relative group">
+                                    <div
+                                        class="w-32 h-32 rounded-3xl overflow-hidden shadow-2xl ring-4 ring-white transition-transform duration-500 group-hover:scale-105">
+                                        <img [src]="user.avatar" alt="Avatar" class="w-full h-full object-cover">
+                                    </div>
+                                    <label for="avatar-upload"
+                                        class="absolute -bottom-3 -right-3 bg-white text-indigo-600 p-3 rounded-2xl cursor-pointer shadow-xl hover:bg-indigo-600 hover:text-white transition-all duration-300 border border-indigo-100 group-hover:rotate-12">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                            stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" />
+                                        </svg>
+                                    </label>
+                                    <input type="file" id="avatar-upload" accept="image/*"
+                                        (change)="onAvatarChange($event)" class="hidden">
+                                </div>
+                                <div class="text-center md:text-left">
+                                    <h3 class="text-xl font-bold text-gray-800">Profile Photo</h3>
+                                    <p class="text-gray-500 text-sm mt-1">PNG, JPG or GIF. Max size of 2MB.</p>
+                                    <div class="mt-4 flex flex-wrap gap-2 justify-center md:justify-start">
+                                        <button type="button" (click)="avatarInput.click()"
+                                            class="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-lg hover:bg-indigo-700 transition-colors">Update
+                                            Photo</button>
+                                        <input #avatarInput type="file" class="hidden"
+                                            (change)="onAvatarChange($event)">
+                                        <button type="button"
+                                            class="px-4 py-2 bg-white text-gray-700 text-xs font-bold rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">Remove</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Form Grid -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-2">
+                                    <label class="text-sm font-bold text-gray-700">Full Name</label>
+                                    <input type="text" formControlName="name"
+                                        class="premium-input w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all"
+                                        [class.border-red-500]="profileForm.get('name')?.invalid && profileForm.get('name')?.touched">
+                                    <div *ngIf="profileForm.get('name')?.invalid && profileForm.get('name')?.touched"
+                                        class="text-red-500 text-xs mt-1">
+                                        Full name is required
+                                    </div>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-bold text-gray-700">Email Address</label>
+                                    <input type="email" formControlName="email"
+                                        class="premium-input w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all"
+                                        [class.border-red-500]="profileForm.get('email')?.invalid && profileForm.get('email')?.touched">
+                                    <div *ngIf="profileForm.get('email')?.invalid && profileForm.get('email')?.touched"
+                                        class="text-red-500 text-xs mt-1">
+                                        <span *ngIf="profileForm.get('email')?.errors?.['required']">Email address is
+                                            required</span>
+                                        <span *ngIf="profileForm.get('email')?.errors?.['email']">Please enter a valid
+                                            email</span>
+                                    </div>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-bold text-gray-700">Phone Number</label>
+                                    <input type="tel" formControlName="phone"
+                                        class="premium-input w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all"
+                                        [class.border-red-500]="profileForm.get('phone')?.invalid && profileForm.get('phone')?.touched">
+                                    <div *ngIf="profileForm.get('phone')?.invalid && profileForm.get('phone')?.touched"
+                                        class="text-red-500 text-xs mt-1">
+                                        Phone number is required
+                                    </div>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-bold text-gray-700">Designation</label>
+                                    <input type="text" formControlName="designation"
+                                        class="premium-input w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all">
+                                </div>
+                                <div class="md:col-span-2 space-y-2">
+                                    <label class="text-sm font-bold text-gray-700">Department</label>
+                                    <input type="text" formControlName="department"
+                                        class="premium-input w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all">
+                                </div>
+                                <div class="md:col-span-2 space-y-2">
+                                    <label class="text-sm font-bold text-gray-700">Professional Bio</label>
+                                    <textarea formControlName="bio" rows="4"
+                                        class="premium-input w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all resize-none"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end pt-6">
+                                <button type="submit" [disabled]="isSavingProfile"
+                                    class="px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold rounded-xl shadow-lg hover:shadow-indigo-500/30 hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed flex items-center gap-2">
+                                    <svg *ngIf="isSavingProfile" class="animate-spin h-5 w-5 text-white"
+                                        xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                            stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor"
+                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                        </path>
+                                    </svg>
+                                    {{ isSavingProfile ? 'Saving...' : 'Save Profile Changes' }}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Preferences Tab -->
+                <div *ngIf="activeTab === 'preferences'" class="animate-slide-up">
+                    <form [formGroup]="preferencesForm" (ngSubmit)="savePreferences()">
+                        <div class="space-y-8">
+                            <!-- Appearance -->
+                            <div class="space-y-4">
+                                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                                    <span class="w-1.5 h-6 bg-indigo-500 rounded-full"></span>
+                                    Appearance & Theme
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <label class="relative cursor-pointer group">
+                                        <input type="radio" formControlName="theme" value="light" class="peer sr-only">
+                                        <div
+                                            class="p-4 rounded-2xl border-2 border-gray-100 bg-white transition-all duration-300 peer-checked:border-indigo-500 peer-checked:bg-indigo-50/50 group-hover:border-indigo-200">
+                                            <div class="w-full h-20 bg-gray-50 rounded-lg mb-3 border border-gray-100">
+                                            </div>
+                                            <span class="text-sm font-bold text-gray-700">Light Mode</span>
+                                        </div>
+                                    </label>
+                                    <label class="relative cursor-pointer group">
+                                        <input type="radio" formControlName="theme" value="dark" class="peer sr-only">
+                                        <div
+                                            class="p-4 rounded-2xl border-2 border-gray-100 bg-white transition-all duration-300 peer-checked:border-indigo-500 peer-checked:bg-indigo-50/50 group-hover:border-indigo-200">
+                                            <div class="w-full h-20 bg-gray-900 rounded-lg mb-3 border border-gray-800">
+                                            </div>
+                                            <span class="text-sm font-bold text-gray-700">Dark Mode</span>
+                                        </div>
+                                    </label>
+                                    <label class="relative cursor-pointer group">
+                                        <input type="radio" formControlName="theme" value="auto" class="peer sr-only">
+                                        <div
+                                            class="p-4 rounded-2xl border-2 border-gray-100 bg-white transition-all duration-300 peer-checked:border-indigo-500 peer-checked:bg-indigo-50/50 group-hover:border-indigo-200">
+                                            <div
+                                                class="w-full h-20 bg-gradient-to-r from-gray-50 to-gray-900 rounded-lg mb-3 border border-gray-200">
+                                            </div>
+                                            <span class="text-sm font-bold text-gray-700">System Default</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Notifications -->
+                            <div class="space-y-4">
+                                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                                    <span class="w-1.5 h-6 bg-purple-500 rounded-full"></span>
+                                    Notification Settings
+                                </h3>
+                                <div class="space-y-3">
+                                    <div
+                                        class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                                        <div>
+                                            <p class="font-bold text-gray-800">Email Notifications</p>
+                                            <p class="text-xs text-gray-500">Receive weekly reports and account alerts
+                                            </p>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" formControlName="emailNotifications"
+                                                class="sr-only peer">
+                                            <div
+                                                class="w-12 h-6 bg-gray-200 rounded-full peer peer-checked:after:translate-x-6 peer-checked:bg-indigo-600 after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all">
+                                            </div>
+                                        </label>
+                                    </div>
+                                    <div
+                                        class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                                        <div>
+                                            <p class="font-bold text-gray-800">Push Notifications</p>
+                                            <p class="text-xs text-gray-500">Get real-time updates in your browser</p>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" formControlName="pushNotifications"
+                                                class="sr-only peer">
+                                            <div
+                                                class="w-12 h-6 bg-gray-200 rounded-full peer peer-checked:after:translate-x-6 peer-checked:bg-indigo-600 after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all">
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Localization -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-2">
+                                    <label class="text-sm font-bold text-gray-700">Preferred Language</label>
+                                    <select formControlName="language"
+                                        class="premium-input w-full px-4 py-3 rounded-xl border border-gray-200 outline-none transition-all">
+                                        <option value="en">English (US)</option>
+                                        <option value="es">Spanish</option>
+                                        <option value="fr">French</option>
+                                        <option value="de">German</option>
+                                    </select>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-bold text-gray-700">Timezone</label>
+                                    <select formControlName="timezone"
+                                        class="premium-input w-full px-4 py-3 rounded-xl border border-gray-200 outline-none transition-all">
+                                        <option value="UTC">UTC (Universal Time)</option>
+                                        <option value="America/New_York">Eastern Time (ET)</option>
+                                        <option value="Asia/Kolkata">India Standard Time (IST)</option>
+                                        <option value="Europe/London">London (GMT)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end pt-6">
+                                <button type="submit" [disabled]="isSavingPreferences"
+                                    class="px-8 py-3 bg-indigo-600 text-white font-bold rounded-xl shadow-lg hover:shadow-indigo-500/30 hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed flex items-center gap-2">
+                                    <svg *ngIf="isSavingPreferences" class="animate-spin h-5 w-5 text-white"
+                                        xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                            stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor"
+                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                        </path>
+                                    </svg>
+                                    {{ isSavingPreferences ? 'Saving...' : 'Save Preferences' }}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Sessions Tab -->
+                <div *ngIf="activeTab === 'sessions'" class="animate-slide-up">
+                    <div class="space-y-6">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-bold text-gray-800">Active Devices</h3>
+                            <button class="text-sm font-bold text-red-500 hover:text-red-600 transition-colors">Log out
+                                from all devices</button>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div *ngFor="let session of sessions"
+                                class="flex items-center justify-between p-5 bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+                                <div class="flex items-center gap-4">
+                                    <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+                                        <svg *ngIf="session.device.includes('MacBook') || session.device.includes('PC')"
+                                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                            stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25" />
+                                        </svg>
+                                        <svg *ngIf="session.device.includes('iPhone')"
+                                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                            stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-bold text-gray-800">{{ session.device }}</span>
+                                            <span *ngIf="session.isCurrent"
+                                                class="px-2 py-0.5 bg-green-100 text-green-600 text-[10px] font-bold rounded-full uppercase tracking-wider">Current
+                                                Device</span>
+                                        </div>
+                                        <p class="text-xs text-gray-500 mt-0.5">{{ session.browser }} • {{
+                                            session.location }} • {{ session.ip }}</p>
+                                        <p
+                                            class="text-[10px] font-medium text-indigo-500 mt-1 uppercase tracking-tighter">
+                                            {{ session.lastActive }}</p>
+                                    </div>
+                                </div>
+                                <button *ngIf="!session.isCurrent" (click)="revokeSession(session.id)"
+                                    class="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-indigo-50 rounded-2xl border border-indigo-100">
+                            <div class="flex gap-3">
+                                <div class="text-indigo-600 mt-0.5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-indigo-900">Security Tip</p>
+                                    <p class="text-xs text-indigo-700 mt-0.5">Regularly review your active sessions to
+                                        ensure your account remains secure. If you see an unrecognized device, revoke
+                                        its access immediately.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

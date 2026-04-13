@@ -1,0 +1,24 @@
+<div class="flex items-center justify-between gap-4">
+    <div class="flex items-center gap-4">
+        <div class="text-xs text-gray-500">
+            Showing {{ startItem }} to {{ endItem }} of {{ totalItems }} {{ itemName }}
+        </div>
+        <div class="flex items-center gap-2">
+            <label class="text-xs text-gray-400">Show:</label>
+            <select [value]="pageSize" (change)="onLimitChange($event)"
+                class="text-xs border border-gray-300 rounded px-1 py-0.5 focus:outline-none focus:border-indigo-500 transition-colors">
+                <option *ngFor="let option of limitOptions" [value]="option">{{ option }}</option>
+            </select>
+        </div>
+    </div>
+    <div class="flex gap-2">
+        <button [disabled]="currentPage === 1" (click)="onPageChange(currentPage - 1)"
+            class="px-3 py-1 text-xs font-medium text-gray-600 bg-white border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+            Previous
+        </button>
+        <button [disabled]="currentPage === totalPages || totalPages === 0" (click)="onPageChange(currentPage + 1)"
+            class="px-3 py-1 text-xs font-medium text-gray-600 bg-white border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+            Next
+        </button>
+    </div>
+</div>

@@ -1,0 +1,178 @@
+<div class="p-5 max-w-7xl mx-auto">
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-indigo-500 text-2xl font-medium">
+      {{ viewMode === 'list' ? 'Template Master' : (editMode ? 'Edit Template' : 'Add Template') }}
+    </h2>
+    <button *ngIf="viewMode === 'list'" (click)="addTemplate()"
+      class="bg-indigo-500 text-white px-4 py-2 rounded text-sm font-medium hover:bg-indigo-600 transition-colors shadow-sm flex items-center gap-2">
+      <span class="text-lg">+</span> Add Template
+    </button>
+    <button *ngIf="viewMode === 'form'" (click)="cancel()"
+      class="bg-white text-gray-700 px-4 py-2 rounded text-sm font-medium border border-gray-300 hover:bg-gray-50 transition-colors shadow-sm flex items-center gap-2">
+      <span>←</span> Back to List
+    </button>
+  </div>
+
+  <!-- List View -->
+  <div *ngIf="viewMode === 'list'" class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-gray-50 border-b border-gray-100">
+            <th class="px-6 py-4 text-sm font-medium text-gray-600">Key</th>
+            <th class="px-6 py-4 text-sm font-medium text-gray-600">Name</th>
+            <th class="px-6 py-4 text-sm font-medium text-gray-600">Subject</th>
+            <th class="px-6 py-4 text-sm font-medium text-gray-600">Status</th>
+            <th class="px-6 py-4 text-sm font-medium text-gray-600 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let template of templates" class="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+            <td class="px-6 py-4 text-sm text-gray-800 font-mono font-medium">{{ template.key }}</td>
+            <td class="px-6 py-4 text-sm text-gray-800">{{ template.name }}</td>
+            <td class="px-6 py-4 text-sm text-gray-600 max-w-xs truncate" [title]="template.subject">{{ template.subject
+              }}</td>
+            <td class="px-6 py-4 text-sm">
+              <span [class]="template.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'"
+                class="px-2 py-0.5 rounded-full text-xs font-medium">
+                {{ template.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td class="px-6 py-4 text-sm text-right">
+              <button (click)="editTemplate(template)" title="Edit Template"
+                class="p-2 text-indigo-500 hover:bg-indigo-50 rounded-full transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                  stroke="currentColor" class="w-5 h-5">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+                </svg>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="templates.length === 0">
+            <td colspan="5" class="px-6 py-10 text-center text-gray-500">
+              {{ isLoading ? 'Loading templates...' : 'No email templates found.' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="px-6 py-4 border-t border-gray-50 flex justify-center">
+      <app-pagination [currentPage]="pagination.page" [pageSize]="pagination.limit" [totalPages]="pagination.totalPages"
+        [totalItems]="pagination.total" (pageChange)="onPageChange($event)">
+      </app-pagination>
+    </div>
+  </div>
+
+  <!-- Form View -->
+  <form *ngIf="viewMode === 'form'" [formGroup]="templateForm" (ngSubmit)="onSubmit()" class="space-y-6">
+    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+      <h3 class="text-indigo-500 text-sm font-medium mb-5 pb-2 border-b border-gray-100">Template details</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="flex flex-col">
+          <label class="text-sm text-gray-700 mb-1.5">Key <span class="text-red-500">*</span></label>
+          <input type="text" formControlName="key" placeholder="e.g. tenant_invite"
+            class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors font-mono"
+            [class.border-red-500]="templateForm.get('key')?.invalid && templateForm.get('key')?.touched"
+            [readonly]="editMode">
+          <div *ngIf="templateForm.get('key')?.invalid && templateForm.get('key')?.touched"
+            class="text-red-500 text-xs mt-1">
+            Template key is required
+          </div>
+          <p class="text-xs text-gray-500 mt-1">Unique identifier. Cannot be changed after create.</p>
+          <p *ngIf="editMode && templateForm.get('key')?.value === 'tenant_invite'"
+            class="text-xs text-amber-600 mt-1 font-medium">
+            This key is used by the system for invite emails. Do not change or delete this template or invites will stop
+            working.
+          </p>
+        </div>
+        <div class="flex flex-col">
+          <label class="text-sm text-gray-700 mb-1.5">Name <span class="text-red-500">*</span></label>
+          <input type="text" formControlName="name" placeholder="e.g. Tenant Invite"
+            class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors"
+            [class.border-red-500]="templateForm.get('name')?.invalid && templateForm.get('name')?.touched">
+          <div *ngIf="templateForm.get('name')?.invalid && templateForm.get('name')?.touched"
+            class="text-red-500 text-xs mt-1">
+            Template name is required
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 flex flex-col">
+        <label class="text-sm text-gray-700 mb-1.5">Description</label>
+        <input type="text" formControlName="description" placeholder="Optional description"
+          class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors">
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+      <h3 class="text-indigo-500 text-sm font-medium mb-5 pb-2 border-b border-gray-100">Subject & body</h3>
+      <div class="flex gap-6 flex-col lg:flex-row">
+        <!-- Variable names sidebar: drag into subject/body -->
+        <div class="lg:w-52 flex-shrink-0">
+          <p class="text-sm font-medium text-gray-700 mb-2">Variables</p>
+          <p class="text-xs text-gray-500 mb-3">Drag into subject or body</p>
+          <div class="flex flex-wrap gap-2">
+            <span *ngFor="let v of variableNamesList" draggable="true" (dragstart)="onVariableDragStart($event, v)"
+              class="variable-chip px-2.5 py-1.5 rounded border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-mono cursor-grab active:cursor-grabbing select-none">
+              {{ '{{' }}{{ v }}{{ '}}' }}
+            </span>
+          </div>
+          <p class="text-xs text-gray-500 mt-3">Drag a variable into subject or body to insert it.</p>
+        </div>
+        <div class="flex-1 min-w-0 space-y-4">
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Subject <span class="text-red-500">*</span></label>
+            <input type="text" formControlName="subject" placeholder="e.g. You're invited to join {{tenantName}}"
+              class="px-3 py-2 border border-gray-300 rounded text-sm text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors drop-zone"
+              [class.border-red-500]="templateForm.get('subject')?.invalid && templateForm.get('subject')?.touched"
+              (dragover)="onDragOver($event, 'subject')" (dragleave)="onDragLeave($event, 'subject')"
+              (drop)="onDrop($event, 'subject')" [class.drag-over]="dragOverControl === 'subject'">
+            <div *ngIf="templateForm.get('subject')?.invalid && templateForm.get('subject')?.touched"
+              class="text-red-500 text-xs mt-1">
+              Subject is required
+            </div>
+            <p class="text-xs text-gray-500 mt-1">Use {{ '{{variableName}}' }} for placeholders.</p>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Body (HTML) <span class="text-red-500">*</span></label>
+            <textarea formControlName="bodyHtml" rows="12" placeholder="HTML content with {{ '{{variables}}' }}"
+              class="px-3 py-2 border border-gray-300 rounded text-sm font-mono text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors drop-zone"
+              [class.border-red-500]="templateForm.get('bodyHtml')?.invalid && templateForm.get('bodyHtml')?.touched"
+              [class.drag-over]="dragOverControl === 'bodyHtml'" (dragover)="onDragOver($event, 'bodyHtml')"
+              (dragleave)="onDragLeave($event, 'bodyHtml')" (drop)="onDrop($event, 'bodyHtml')"></textarea>
+            <div *ngIf="templateForm.get('bodyHtml')?.invalid && templateForm.get('bodyHtml')?.touched"
+              class="text-red-500 text-xs mt-1">
+              HTML body is required
+            </div>
+          </div>
+          <div class="flex flex-col">
+            <label class="text-sm text-gray-700 mb-1.5">Body (plain text, optional)</label>
+            <textarea formControlName="bodyText" rows="4" placeholder="Plain text fallback"
+              class="px-3 py-2 border border-gray-300 rounded text-sm font-mono text-gray-800 focus:outline-none focus:border-indigo-500 transition-colors drop-zone"
+              [class.drag-over]="dragOverControl === 'bodyText'" (dragover)="onDragOver($event, 'bodyText')"
+              (dragleave)="onDragLeave($event, 'bodyText')" (drop)="onDrop($event, 'bodyText')"></textarea>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="checkbox" formControlName="isActive" id="isActive"
+              class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+            <label for="isActive" class="text-sm font-medium text-gray-700">Active</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-3">
+      <button type="button" (click)="cancel()"
+        class="bg-white text-gray-700 px-6 py-2 rounded text-sm font-medium border border-gray-300 hover:bg-gray-50 transition-colors shadow-sm">
+        Cancel
+      </button>
+      <button type="submit"
+        class="bg-indigo-500 text-white px-6 py-2 rounded text-sm font-medium hover:bg-indigo-600 transition-colors shadow-sm disabled:opacity-50"
+        [disabled]="templateForm.invalid || submitting">
+        {{ submitting ? 'Saving...' : (editMode ? 'Update Template' : 'Create Template') }}
+      </button>
+    </div>
+  </form>
+</div>

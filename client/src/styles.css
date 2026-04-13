@@ -1,0 +1,208 @@
+@import "@ng-select/ng-select/themes/default.theme.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --bg-primary: #f5f5f5;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #f9fafb;
+    --text-primary: #1f2937;
+    --text-secondary: #4b5563;
+    --text-tertiary: #9ca3af;
+    --border-color: rgba(229, 231, 235, 0.5);
+    --header-bg: rgba(255, 255, 255, 0.8);
+    --accent-color: #6366f1;
+    --accent-hover: #4f46e5;
+    --card-bg: #ffffff;
+    --input-bg: #ffffff;
+    --input-border: #d1d5db;
+}
+
+.dark {
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-tertiary: #0f172a;
+    --text-primary: #f8fafc;
+    --text-secondary: #e2e8f0;
+    --text-tertiary: #94a3b8;
+    --border-color: #334155;
+    --header-bg: rgba(15, 23, 42, 0.8);
+    --accent-color: #818cf8;
+    --accent-hover: #6366f1;
+    --card-bg: #1e293b;
+    --input-bg: #0f172a;
+    --input-border: #334155;
+}
+
+/* Global reset to prevent unwanted scrolling */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+    width: 100%;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Prevent scroll on login page specifically */
+body:has(app-login) {
+    overflow: hidden;
+    height: 100vh;
+}
+
+/* Custom ng-select styling */
+.ng-select.custom-select2 {
+    font-size: 0.875rem;
+}
+
+.ng-select.custom-select2 .ng-select-container {
+    min-height: 38px;
+    border-radius: 0.25rem;
+    border-color: var(--input-border);
+    background-color: var(--input-bg);
+    color: var(--text-primary);
+}
+
+.dark .ng-select.custom-select2 .ng-select-container {
+    background-color: var(--input-bg);
+}
+
+.ng-select.custom-select2 .ng-select-container:hover {
+    border-color: var(--text-tertiary);
+}
+
+.ng-select.custom-select2.ng-select-focused .ng-select-container {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 1px var(--accent-color);
+}
+
+.ng-select.custom-select2 .ng-value-container {
+    padding: 0 0.75rem;
+}
+
+.ng-select.custom-select2 .ng-input input {
+    font-size: 0.875rem;
+    color: var(--text-primary);
+}
+
+.ng-select.custom-select2 .ng-dropdown-panel {
+    border-color: var(--input-border);
+    background-color: var(--card-bg);
+    border-radius: 0.25rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.ng-select.custom-select2 .ng-dropdown-panel-items .ng-option {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.ng-select.custom-select2 .ng-dropdown-panel-items .ng-option.ng-option-selected {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+.ng-select.custom-select2 .ng-dropdown-panel-items .ng-option.ng-option-marked {
+    background-color: var(--bg-primary);
+}
+
+.ng-select.custom-select2 .ng-dropdown-panel-items .ng-option:hover {
+    background-color: var(--bg-primary);
+}
+
+.ng-select.custom-select2 .ng-placeholder {
+    color: var(--text-tertiary);
+    font-size: 0.875rem;
+}
+
+/* Global Overrides for Tailwind classes to respect CSS variables in dark mode */
+.dark .bg-white {
+    background-color: var(--bg-secondary) !important;
+}
+
+.dark .bg-gray-50 {
+    background-color: var(--bg-tertiary) !important;
+}
+
+.dark .bg-gray-100 {
+    background-color: var(--bg-tertiary) !important;
+}
+
+.dark .bg-gray-200 {
+    background-color: var(--border-color) !important;
+}
+
+.dark .text-gray-900 {
+    color: var(--text-primary) !important;
+}
+
+.dark .text-gray-800 {
+    color: var(--text-primary) !important;
+}
+
+.dark .text-gray-700 {
+    color: var(--text-secondary) !important;
+}
+
+.dark .text-gray-600 {
+    color: var(--text-secondary) !important;
+}
+
+.dark .text-gray-500 {
+    color: var(--text-tertiary) !important;
+}
+
+.dark .text-gray-400 {
+    color: var(--text-tertiary) !important;
+}
+
+.dark .border-gray-50,
+.dark .border-gray-100,
+.dark .border-gray-200,
+.dark .border-gray-300 {
+    border-color: var(--border-color) !important;
+}
+
+.dark .shadow-sm,
+.dark .shadow,
+.dark .shadow-md,
+.dark .shadow-lg {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3) !important;
+}
+
+.dark .hover\:bg-gray-50:hover,
+.dark .hover\:bg-gray-100:hover {
+    background-color: var(--border-color) !important;
+}
+
+/* Fix for specific components like cards and inputs */
+.dark input,
+.dark select,
+.dark textarea {
+    background-color: var(--input-bg) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--input-border) !important;
+}
+
+.dark .bg-indigo-50 {
+    background-color: rgba(99, 102, 241, 0.1) !important;
+}
+
+.dark .text-indigo-600 {
+    color: var(--accent-color) !important;
+}
+
+.dark .text-indigo-500 {
+    color: var(--accent-color) !important;
+}

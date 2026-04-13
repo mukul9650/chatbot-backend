@@ -1,0 +1,4 @@
+/* Standard dashboard styles */
+:host {
+    display: block;
+}
